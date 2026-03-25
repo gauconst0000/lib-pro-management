@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>LIB-PRO | Thư Viện Của Bạn</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --primary: #4361ee; --bg: #f4f7fe; --sidebar-width: 280px; --navbar-height: 76px; }
+        body { background: var(--bg); font-family: 'Plus Jakarta Sans', sans-serif; padding-top: var(--navbar-height); color: #1e293b; }
+        
+        .navbar { height: var(--navbar-height); background: white; border-bottom: 1px solid #e2e8f0; z-index: 1030; }
+        .search-wrapper { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 50px; padding: 0.3rem 0.5rem; transition: 0.3s; }
+        .search-wrapper:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1); background: white; }
+        .store-sidebar { position: fixed; top: var(--navbar-height); left: 0; width: var(--sidebar-width); height: calc(100vh - var(--navbar-height)); background: white; border-right: 1px solid #e2e8f0; overflow-y: auto; padding: 1.5rem; z-index: 1020; }
+        .store-sidebar::-webkit-scrollbar { width: 6px; }
+        .store-sidebar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+        .store-main { margin-left: var(--sidebar-width); padding: 2rem; min-height: calc(100vh - var(--navbar-height)); }
+        
+        .filter-section-title { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; margin-top: 1.5rem;}
+        .filter-btn { display: flex; align-items: center; width: 100%; text-align: left; padding: 0.8rem 1rem; border: none; border-bottom: 1px solid #edf2f7; background: transparent; border-radius: 8px; color: #475569; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; margin-bottom: 0.2rem; cursor: pointer; }
+        .filter-btn i { width: 26px; font-size: 1.1rem; color: #94a3b8; transition: 0.2s; }
+        .filter-btn:hover { background: #f8fafc; color: var(--primary); transform: translateX(4px); }
+        .filter-btn.active { background: var(--primary); color: white; border-bottom-color: var(--primary); box-shadow: 0 4px 15px rgba(67, 97, 238, 0.25); }
+        .filter-btn.active i { color: white; }
+
+        .hero-carousel { border-radius: 24px; overflow: hidden; box-shadow: 0 15px 35px rgba(67, 97, 238, 0.15); margin-bottom: 2.5rem; }
+        .carousel-item { height: 340px; position: relative; background-color: #333; }
+        
+        .carousel-control-prev, .carousel-control-next { z-index: 15 !important; width: 8%; }
+        .carousel-indicators { z-index: 15 !important; margin-bottom: 1.5rem; }
+
+        .bg-demen { background: linear-gradient(to right, rgba(5, 150, 105, 0.95) 30%, rgba(5, 150, 105, 0.6)), url('https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=1200&q=80') center/cover; }
+        .bg-onepiece { background: linear-gradient(to right, rgba(185, 28, 28, 0.95) 30%, rgba(185, 28, 28, 0.6)), url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=1200&q=80') center/cover; }
+        .bg-sapiens { background: linear-gradient(to right, rgba(29, 78, 216, 0.95) 30%, rgba(29, 78, 216, 0.6)), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&q=80') center/cover; }
+        .bg-dacnhan { background: linear-gradient(to right, rgba(180, 83, 9, 0.95) 30%, rgba(180, 83, 9, 0.6)), url('https://images.unsplash.com/photo-1556761175-5973dc0f32d7?w=1200&q=80') center/cover; }
+        .bg-event { background: linear-gradient(to right, rgba(67, 97, 238, 0.95) 30%, rgba(67, 97, 238, 0.6)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&q=80') center/cover; }
+
+        .slide-content { padding: 3rem 6rem; color: white; height: 100%; display: flex; flex-direction: column; justify-content: center; z-index: 2; position: relative; pointer-events: none; }
+        .slide-content * { pointer-events: auto; }
+        
+        .slide-title { font-size: 2.8rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -1px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .slide-desc { font-size: 1.1rem; opacity: 0.9; max-width: 550px; line-height: 1.6; font-weight: 500; text-shadow: 0 1px 5px rgba(0,0,0,0.3); }
+        
+        .slide-img-float { position: absolute; right: 100px; bottom: -20px; height: 360px; border-radius: 8px; transform: rotate(-8deg); filter: drop-shadow(-10px 20px 25px rgba(0,0,0,0.5)); z-index: 5; transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); border: 2px solid rgba(255,255,255,0.2); }
+        .carousel-item.active .slide-img-float { transform: rotate(5deg) translateY(-20px); }
+
+        .book-card { background: white; border-radius: 16px; border: 1px solid #edf2f7; transition: 0.3s; height: 100%; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; position: relative; }
+        .book-card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0,0,0,0.06); border-color: #cbd5e1;}
+        .book-cover { position: relative; width: 100%; padding-top: 140%; background: #f1f5f9; overflow: hidden; }
+        .book-cover img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .book-title { font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.8em; color: #0f172a;}
+        
+        .fact-box { background: linear-gradient(135deg, #fffbea 0%, #fef3c7 100%); border: 1px solid #fde68a; border-radius: 16px; padding: 1.25rem; position: relative; }
+        .fact-icon { position: absolute; top: -15px; left: 20px; background: #f59e0b; color: white; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3); font-size: 1.1rem; border: 3px solid white;}
+
+        .pagination-container { display: flex; gap: 0.5rem; justify-content: center; align-items: center; margin-top: 3rem; margin-bottom: 2rem; }
+        .page-btn { min-width: 42px; height: 42px; border-radius: 12px; border: 1px solid #e2e8f0; background: white; color: #64748b; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .page-btn.active { background: var(--primary); border-color: var(--primary); color: white; box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3); }
+        .cart-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 0.65rem; padding: 3px 6px; border-radius: 50%; font-weight: bold; border: 2px solid white;}
+        
+        .avatar-preview-container { position: relative; width: 80px; height: 80px; margin: 0 auto; cursor: pointer; }
+        .avatar-preview-container img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #e2e8f0; transition: 0.3s; }
+        .avatar-preview-container:hover img { border-color: #4361ee; opacity: 0.8; }
+        .avatar-camera-icon { position: absolute; bottom: 0; right: 0; background: #4361ee; color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border: 2px solid white; }
+        
+        @media (max-width: 1200px) { .slide-img-float { right: 40px; height: 300px; bottom: 0; } }
+        @media (max-width: 991.98px) {
+            .store-sidebar { display: none; }
+            .store-main { margin-left: 0; padding: 1rem; }
+            .slide-content { padding: 3rem; }
+            .slide-img-float { right: -50px; opacity: 0.4; }
+            .slide-title { font-size: 2.2rem; }
+        }
+        /* Khôi phục CSS cho khung thông báo */
+        .notif-menu { width: 320px !important; max-height: 400px; overflow-y: auto; border-radius: 12px; }
+        .notif-item { transition: 0.2s; white-space: normal; }
+        .notif-item:hover { background: #f8fafc; }
+        .notif-unread { background: #eff6ff; }
+        .notif-menu::-webkit-scrollbar { width: 6px; }
+        .notif-menu::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold text-primary" href="/"><i class="fas fa-layer-group me-2"></i>LIB-PRO</a>
+        <div class="search-wrapper w-50 d-none d-md-flex mx-auto">
+            <span class="d-flex align-items-center px-3 text-muted"><i class="fas fa-search"></i></span>
+            <input type="search" id="storeSearch" class="form-control bg-transparent border-0 shadow-none p-0" placeholder="Tìm kiếm...">
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="dropdown"><button class="btn btn-light border rounded-circle position-relative" style="width: 42px; height: 42px;" data-bs-toggle="dropdown" onclick="markNotifRead()" title="Thông báo"><i class="fas fa-bell text-warning"></i><span id="notifCount" class="cart-badge d-none">0</span></button><ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 p-0 notif-menu" id="notifList"><li class="p-3 text-center text-muted small"><i class="fas fa-spinner fa-spin me-2"></i>Đang tải...</li></ul></div>
+            <button class="btn btn-light border rounded-circle position-relative" style="width: 42px; height: 42px;" onclick="window.location.href='/cart'" title="Tủ sách chờ mượn"><i class="fas fa-bookmark text-primary"></i><span id="cartCount" class="cart-badge <%= (cart && cart.length > 0) ? '' : 'd-none' %>"><%= cart ? cart.length : 0 %></span></button>
+            <div class="dropdown"><div class="d-flex align-items-center cursor-pointer p-1 border rounded-pill pe-3 hover-bg-light" data-bs-toggle="dropdown"><img src="<%= user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=4361ee&color=fff` %>" class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;"><div class="small fw-bold text-dark"><%= user.fullname %></div></div><ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2" style="width: 230px; border-radius: 12px;"><li class="px-3 py-2 border-bottom"><div class="fw-bold text-dark small"><%= user.fullname %></div><div class="text-muted" style="font-size: 0.7rem;">@<%= user.username %></div></li><li><a class="dropdown-item py-2 fw-medium text-dark mt-1" href="/my-books"><i class="fas fa-history text-primary me-2 w-15px"></i>Lịch sử mượn trả</a></li><li><a class="dropdown-item py-2 fw-medium text-dark" href="#" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="fas fa-user-edit text-success me-2 w-15px"></i>Chỉnh sửa hồ sơ</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger fw-bold" href="/logout"><i class="fas fa-sign-out-alt me-2 w-15px"></i>Đăng xuất</a></li></ul></div>
+        </div>
+    </div>
+</nav>
+
+<div class="store-sidebar">
+    <div class="filter-section-title mt-0">Phạm vi tìm kiếm</div>
+    
+    <div class="d-flex bg-light rounded-pill p-1 mb-4 border">
+        <input type="radio" class="btn-check scope-btn" name="searchScope" id="scopeAll" value="all" checked>
+        <label class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 border-0 mb-0" for="scopeAll">Tất cả</label>
+        
+        <input type="radio" class="btn-check scope-btn" name="searchScope" id="scopeTitle" value="title">
+        <label class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 border-0 mb-0" for="scopeTitle">Tên sách</label>
+        
+        <input type="radio" class="btn-check scope-btn" name="searchScope" id="scopeAuthor" value="author">
+        <label class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 border-0 mb-0" for="scopeAuthor">Tác giả</label>
+    </div>
+    <div class="filter-section-title">Danh Mục Sách</div>
+    <button class="filter-btn cat-btn active" data-cat="all"><i class="fas fa-layer-group"></i> Tất cả ấn phẩm</button>
+    <% categories.forEach(function(c) { %><button class="filter-btn cat-btn" data-cat="<%= c.name %>"><i class="fas fa-bookmark"></i> <%= c.name %></button><% }); %>
+    <div class="filter-section-title">Phân loại Độ tuổi</div>
+    <button class="filter-btn age-btn active" data-age="all"><i class="fas fa-globe"></i> Mọi lứa tuổi</button>
+    <button class="filter-btn age-btn" data-age="kid"><i class="fas fa-child"></i> Thiếu nhi (< 12)</button>
+    <button class="filter-btn age-btn" data-age="teen"><i class="fas fa-user-graduate"></i> Thiếu niên (12 - 15)</button>
+    <button class="filter-btn age-btn" data-age="adult"><i class="fas fa-user-tie"></i> Người lớn (16+)</button>
+</div>
+
+<div class="store-main">
+    <div class="container-fluid">
+        
+        <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="4000">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="4"></button>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active bg-demen">
+                    <div class="slide-content">
+                        <div class="badge bg-white text-success fw-bold mb-3 align-self-start rounded-pill px-3 py-2 shadow-sm"><i class="fas fa-leaf me-1"></i> Tác phẩm kinh điển</div>
+                        <h2 class="slide-title">Dế Mèn Phiêu Lưu Ký</h2>
+                        <p class="slide-desc">Cùng sống lại ký ức tuổi thơ qua chuyến hành trình đầy lòng dũng cảm và những bài học làm người sâu sắc của chú Dế Mèn.</p>
+                        <button class="btn btn-white text-success fw-bold rounded-pill px-4 py-2 mt-3 shadow bg-white align-self-start" onclick="openBookModalByTitle('Dế mèn phiêu lưu ký')">Khám phá ngay</button>
+                    </div>
+                    <img src="<%= typeof featuredCovers !== 'undefined' && featuredCovers['demen'] ? featuredCovers['demen'] : 'https://via.placeholder.com/300x450?text=Dế+Mèn' %>" class="slide-img-float" alt="Cover">
+                </div>
+
+                <div class="carousel-item bg-onepiece">
+                    <div class="slide-content">
+                        <div class="badge bg-white text-danger fw-bold mb-3 align-self-start rounded-pill px-3 py-2 shadow-sm"><i class="fas fa-fire me-1"></i> Manga Bán Chạy Nhất</div>
+                        <h2 class="slide-title">Hành Trình Vua Hải Tặc</h2>
+                        <p class="slide-desc">Đồng hành cùng Luffy và băng Mũ Rơm trên con đường chinh phục kho báu huyền thoại One Piece và khẳng định ước mơ!</p>
+                        <button class="btn btn-white text-danger fw-bold rounded-pill px-4 py-2 mt-3 shadow bg-white align-self-start" onclick="openBookModalByTitle('One Piece - Tập 1')">Đọc ngay</button>
+                    </div>
+                    <img src="<%= typeof featuredCovers !== 'undefined' && featuredCovers['onepiece'] ? featuredCovers['onepiece'] : 'https://via.placeholder.com/300x450?text=One+Piece' %>" class="slide-img-float" alt="Cover">
+                </div>
+
+                <div class="carousel-item bg-sapiens">
+                    <div class="slide-content">
+                        <div class="badge bg-white text-primary fw-bold mb-3 align-self-start rounded-pill px-3 py-2 shadow-sm"><i class="fas fa-globe-americas me-1"></i> Bestseller Toàn Cầu</div>
+                        <h2 class="slide-title">Sapiens: Lược Sử Loài Người</h2>
+                        <p class="slide-desc">Lược sử tiến hóa vĩ đại của nhân loại. Một góc nhìn đột phá về cách loài người chinh phục trái đất và tạo ra thế giới hiện đại.</p>
+                        <button class="btn btn-white text-primary fw-bold rounded-pill px-4 py-2 mt-3 shadow bg-white align-self-start" onclick="openBookModalByTitle('Sapiens: Lược Sử Loài Người')">Khám phá ngay</button>
+                    </div>
+                    <img src="<%= typeof featuredCovers !== 'undefined' && featuredCovers['sapiens'] ? featuredCovers['sapiens'] : 'https://via.placeholder.com/300x450?text=Sapiens' %>" class="slide-img-float" alt="Cover">
+                </div>
+
+                <div class="carousel-item bg-dacnhan">
+                    <div class="slide-content">
+                        <div class="badge bg-white text-warning fw-bold mb-3 align-self-start rounded-pill px-3 py-2 shadow-sm"><i class="fas fa-star me-1"></i> Sách Gối Đầu Giường</div>
+                        <h2 class="slide-title">Đắc Nhân Tâm</h2>
+                        <p class="slide-desc">Nghệ thuật thu phục lòng người và kỹ năng giao tiếp đỉnh cao. Cuốn sách thay đổi cuộc đời của hàng triệu độc giả trên toàn thế giới.</p>
+                        <button class="btn btn-white text-warning fw-bold rounded-pill px-4 py-2 mt-3 shadow bg-white align-self-start" onclick="openBookModalByTitle('Đắc nhân tâm')">Đọc ngay</button>
+                    </div>
+                    <img src="<%= typeof featuredCovers !== 'undefined' && featuredCovers['dacnhan'] ? featuredCovers['dacnhan'] : 'https://via.placeholder.com/300x450?text=Đắc+Nhân+Tâm' %>" class="slide-img-float" alt="Cover">
+                </div>
+
+                <div class="carousel-item bg-event">
+                    <div class="slide-content">
+                        <div class="badge bg-warning text-dark fw-bold mb-3 align-self-start rounded-pill px-3 py-2 shadow-sm"><i class="fas fa-gift me-1"></i> Sự Kiện Thư Viện</div>
+                        <h2 class="slide-title">Ngày Hội Đổi Sách 2026</h2>
+                        <p class="slide-desc">Mang sách cũ đổi lấy tri thức mới! Tham gia ngay để nhận những phần quà hấp dẫn và Voucher mượn sách không giới hạn.</p>
+                        <div class="d-flex gap-3 mt-3">
+                            <span class="small fw-bold bg-dark bg-opacity-25 px-3 py-2 rounded-pill"><i class="fas fa-calendar-alt me-1"></i> 25/03/2026</span>
+                            <span class="small fw-bold bg-dark bg-opacity-25 px-3 py-2 rounded-pill"><i class="fas fa-map-marker-alt me-1"></i> Sảnh Chính LIB-PRO</span>
+                        </div>
+                    </div>
+                    <img src="https://covers.openlibrary.org/b/isbn/9780590353427-L.jpg" class="slide-img-float" alt="Event">
+                </div>
+            </div>
+            
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold text-dark mb-0" id="sectionTitle"><i class="fas fa-book-open text-primary me-2"></i>Tủ Sách Nổi Bật</h4>
+            <div id="filterTags" class="d-flex gap-2"></div>
+        </div>
+        
+        <div id="noResultMsg" class="text-center p-5 d-none bg-white rounded-4 border">
+            <i class="fas fa-search text-muted opacity-25 mb-3" style="font-size: 4rem;"></i>
+            <h5 class="fw-bold text-muted">Không tìm thấy ấn phẩm phù hợp!</h5>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 row-cols-xxl-5 g-4" id="bookGrid">
+            <% books.forEach(function(b) { %>
+                <div class="col book-item" data-title="<%= b.title.replace(/"/g, '&quot;') %>" data-author="<%= b.author.replace(/"/g, '&quot;') %>" data-category="<%= b.category %>" data-age="<%= b.min_age %>">
+                    <div class="book-card" data-book="<%= encodeURIComponent(JSON.stringify(b)) %>" onclick="openDetailModal(this)">
+                        <div class="book-cover">
+                            <% if(b.cover_image) { %><img src="<%= b.cover_image %>"><% } else { %><div class="d-flex align-items-center justify-content-center h-100 text-muted bg-light"><i class="fas fa-book fs-1 opacity-25"></i></div><% } %>
+                            <div class="position-absolute top-0 end-0 m-2 badge bg-danger shadow-sm"><%= b.min_age %>+</div>
+                            <% if(b.quantity <= 3 && b.quantity > 0) { %><div class="position-absolute top-0 start-0 m-2 badge bg-warning text-dark shadow-sm">Sắp hết</div><% } %>
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <span class="badge bg-primary bg-opacity-10 text-primary mb-2 align-self-start"><%= b.category %></span>
+                            <div class="book-title"><%= b.title %></div>
+                            <div class="text-muted small mb-3"><i class="fas fa-feather-alt me-1"></i><%= b.author %></div>
+                            <button class="btn btn-primary btn-sm w-100 rounded-pill mt-auto fw-bold <%= b.quantity <= 0 ? 'btn-secondary disabled' : '' %>" onclick="event.stopPropagation(); openConfigModalFromCard(this)">
+                                <%= b.quantity > 0 ? 'Đăng ký mượn' : 'Tạm hết sách' %>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+
+        <div id="paginationControls" class="pagination-container"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="detailModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;"><div class="modal-header bg-transparent border-0 pb-0 justify-content-end position-absolute w-100" style="z-index: 10;"><button type="button" class="btn-close bg-white rounded-circle p-2 shadow-sm" data-bs-dismiss="modal" style="opacity: 1;"></button></div><div class="modal-body p-0"><div class="row g-0"><div class="col-md-5 bg-light p-4 d-flex align-items-center justify-content-center position-relative"><img id="dCover" src="" class="img-fluid rounded shadow" style="max-height: 400px; object-fit: contain; width: auto;"><div class="position-absolute top-0 start-0 m-3" id="dBadges"></div></div><div class="col-md-7 p-4 p-md-5 d-flex flex-column"><span id="dCategory" class="text-primary fw-bold small text-uppercase tracking-wider mb-2"></span><h3 id="dTitle" class="fw-bold text-dark mb-1" style="line-height: 1.3;"></h3><p id="dAuthor" class="text-muted mb-4"></p><div class="mb-4"><h6 class="fw-bold text-dark mb-2">Tóm tắt nội dung</h6><p id="dDesc" class="text-muted small" style="line-height: 1.6;"></p></div><div class="fact-box mt-3 mb-4 mt-auto"><div class="fact-icon"><i class="fas fa-lightbulb"></i></div><h6 class="fw-bold text-dark mb-1 ps-4 ms-2" style="color: #b45309 !important;">Có thể bạn chưa biết?</h6><p id="dFunFact" class="small mb-0 mt-2 text-dark opacity-75 fw-medium" style="line-height: 1.5;"></p></div><div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto"><div class="text-muted small">Trong kho: <strong id="dQty" class="text-dark"></strong> cuốn</div><div class="d-flex gap-2"><button id="dBtnCart" class="btn btn-light border text-primary fw-bold px-3 rounded-pill shadow-sm"><i class="fas fa-bookmark me-1"></i> Thêm vào tủ</button><button id="dBtnBorrow" class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm">Mượn ngay <i class="fas fa-arrow-right ms-1"></i></button></div></div></div></div></div></div></div></div>
+
+<div class="modal fade" id="configModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header bg-light border-0 py-3 rounded-top-4"><h5 class="fw-bold mb-0 text-dark"><i class="fas fa-sliders-h text-primary me-2"></i>Thiết lập phiếu mượn</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="row g-4"><div class="col-md-4 text-center"><img id="cCover" src="" class="rounded-3 shadow-sm mb-3" style="width: 100%; aspect-ratio: 2/3; object-fit: cover;"><h6 id="cTitle" class="fw-bold mb-1"></h6><p id="cAuthor" class="text-muted small mb-0"></p></div><div class="col-md-8"><div class="alert alert-info py-2 small fw-bold"><i class="fas fa-info-circle me-2"></i>Thời gian mượn tối đa là 14 ngày.</div><div class="row g-3 mb-4"><div class="col-sm-6"><label class="small fw-bold text-muted mb-1">Ngày mượn sách</label><input type="text" id="cBorrowDate" class="form-control bg-white" placeholder="DD/MM/YYYY"></div><div class="col-sm-6"><label class="small fw-bold text-muted mb-1">Ngày trả sách (Hạn chót)</label><input type="text" id="cDueDate" class="form-control bg-white" placeholder="DD/MM/YYYY"><div id="durationWarning" class="text-danger small mt-1 d-none"><i class="fas fa-exclamation-triangle me-1"></i>Vượt quá 14 ngày!</div></div><div class="col-sm-12"><label class="small fw-bold text-muted mb-1">Số lượng mượn</label><div class="input-group" style="max-width: 150px;"><button class="btn btn-outline-secondary px-3" type="button" onclick="changeQty(-1)"><i class="fas fa-minus small"></i></button><input type="number" id="cQty" class="form-control text-center fw-bold px-1" value="1" min="1" oninput="validateQty()" onblur="finalizeQty()" onfocus="this.select()"><button class="btn btn-outline-secondary px-3" type="button" onclick="changeQty(1)"><i class="fas fa-plus small"></i></button></div><div class="small text-muted mt-1">Sẵn có: <span id="cMaxQty" class="fw-bold text-primary"></span> cuốn</div></div></div><div class="d-flex flex-column flex-sm-row gap-2 mt-auto"><button type="button" onclick="addToCart()" class="btn btn-light border text-primary fw-bold py-2 flex-grow-1 rounded-pill shadow-sm"><i class="fas fa-bookmark me-2"></i>Thêm vào tủ sách chờ mượn</button><button type="button" onclick="proceedToConfirm()" class="btn btn-primary fw-bold py-2 flex-grow-1 rounded-pill shadow-sm">Mượn ngay <i class="fas fa-arrow-right ms-2"></i></button></div></div></div></div></div></div></div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form action="" id="finalBorrowForm" method="POST" class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><input type="hidden" name="borrowDate" id="fBorrowDate"><input type="hidden" name="dueDate" id="fDueDate"><input type="hidden" name="quantity" id="fQty"><div class="modal-header bg-primary text-white border-0 py-3 rounded-top-4"><h5 class="fw-bold mb-0"><i class="fas fa-check-circle me-2"></i>Xác Nhận Mượn</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="receipt-box mb-4"><div class="text-center mb-3 pb-3 border-bottom border-dashed"><h6 class="fw-bold text-dark text-uppercase mb-0">Tổng Kết Phiếu Mượn</h6></div><div class="d-flex justify-content-between mb-2"><span class="text-muted small">Người mượn:</span><span class="fw-bold text-dark small"><%= user.fullname %></span></div><div class="d-flex justify-content-between mb-2"><span class="text-muted small">Tựa sách:</span><span id="fTitle" class="fw-bold text-primary small text-end" style="max-width: 60%;"></span></div><div class="d-flex justify-content-between mb-2"><span class="text-muted small">Số lượng:</span><span id="fQtyDisplay" class="fw-bold text-dark small"></span></div><hr class="border-secondary opacity-25"><div class="d-flex justify-content-between mb-2"><span class="text-muted small">Ngày nhận:</span><span id="fBDateDisplay" class="fw-bold text-success small"></span></div><div class="d-flex justify-content-between"><span class="text-muted small">Hạn trả:</span><span id="fDDateDisplay" class="fw-bold text-danger small"></span></div></div><div class="bg-light p-3 rounded-3 border d-flex align-items-start gap-2"><input class="form-check-input mt-1 border-secondary flex-shrink-0" type="checkbox" required><label class="form-check-label small fw-bold text-dark mb-0" style="line-height: 1.5;">Tôi xác nhận các thông tin trên là chính xác, cam kết hoàn trả đúng hạn và tuân thủ <a href="#" onclick="showRules(event)" class="text-primary text-decoration-underline">Quy định thư viện</a>.</label></div></div><div class="modal-footer border-0 pt-0 p-4"><button type="button" class="btn btn-light fw-bold px-4" data-bs-target="#configModal" data-bs-toggle="modal">Quay lại</button><button type="submit" class="btn btn-primary fw-bold px-4 flex-grow-1 rounded-pill shadow-sm">Xác nhận</button></div></form></div></div>
+
+<div class="modal fade" id="profileModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header bg-light border-0 py-3"><h5 class="fw-bold mb-0 text-dark"><i class="fas fa-user-circle text-primary me-2"></i>Hồ Sơ Cá Nhân</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4">
+    <form action="/update-profile" method="POST">
+        <div class="text-center mb-4">
+            <div class="avatar-preview-container" onclick="document.getElementById('avatarInput').click()">
+                <img id="avatarPreview" src="<%= user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=4361ee&color=fff` %>">
+                <div class="avatar-camera-icon"><i class="fas fa-camera"></i></div>
+            </div>
+            <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+            <input type="hidden" name="avatar" id="avatarBase64" value="<%= user.avatar || '' %>">
+        </div>
+        <div class="row g-3"><div class="col-12"><label class="small fw-bold text-muted mb-1">Họ và tên</label><input type="text" name="fullname" class="form-control" value="<%= user.fullname || '' %>" required></div><div class="col-md-6"><label class="small fw-bold text-muted mb-1">Ngày sinh</label><input type="date" name="dob" class="form-control" value="<%= user.dob || '' %>" required></div><div class="col-md-6"><label class="small fw-bold text-muted mb-1">SĐT</label><input type="text" name="phone" class="form-control" value="<%= user.phone || '' %>" required></div><div class="col-12 mb-3"><label class="small fw-bold text-muted mb-1">Email</label><input type="email" name="email" class="form-control" value="<%= user.email || '' %>" required></div><div class="col-12 text-end"><button type="button" class="btn btn-light fw-bold me-2" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">Lưu Thông Tin</button></div></div>
+    </form>
+    <hr class="my-4"><div class="d-flex justify-content-between align-items-center bg-danger bg-opacity-10 p-3 rounded-3 border border-danger-subtle"><h6 class="fw-bold text-danger mb-0 small">Bảo mật tài khoản</h6><button class="btn btn-sm btn-danger fw-bold rounded-pill" data-bs-toggle="modal" data-bs-target="#passwordModal">Đổi Mật Khẩu</button></div></div></div></div></div>
+
+<div class="modal fade" id="passwordModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><form action="/change-password" method="POST" id="passwordForm" class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header bg-danger text-white border-0 py-3"><h5 class="fw-bold mb-0">Đổi Mật Khẩu</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><input type="password" name="oldPassword" class="form-control mb-3" placeholder="Mật khẩu hiện tại" required><input type="password" name="newPassword" id="newPassword" class="form-control mb-3" placeholder="Mới" minlength="6" required><input type="password" id="confirmPassword" class="form-control mb-2" placeholder="Xác nhận" required><div id="pwdError" class="text-danger small fw-bold d-none mb-3">Không khớp!</div><button type="submit" class="btn btn-danger w-100 fw-bold py-2 mb-2 rounded-pill">Cập Nhật</button><div class="text-center"><a href="#" class="small text-muted" data-bs-toggle="modal" data-bs-target="#profileModal">Quay lại</a></div></div></form></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+
+<script>
+    let currentBook = {}; let currentCategory = 'all'; let currentAge = 'all'; let borrowPicker, duePicker;
+    let currentPage = 1; const itemsPerPage = 15; let filteredBooks = [];
+
+    const funFactsDict = {
+        "số đỏ": "Vũ Trọng Phụng viết 'Số Đỏ' khi mới 24 tuổi. Tác phẩm này từng bị cấm lưu hành tại Việt Nam trước năm 1986.",
+        "dế mèn phiêu lưu ký": "Tác phẩm này đã được dịch ra hơn 40 ngôn ngữ trên toàn thế giới, kỷ lục của văn học Việt Nam.",
+        "sapiens: lược sử loài người": "Mark Zuckerberg, Barack Obama và Bill Gates đều đưa cuốn sách này vào danh sách 'phải đọc'.",
+        "đắc nhân tâm": "Kể từ khi xuất bản lần đầu năm 1936, cuốn sách chưa bao giờ ngừng tái bản.",
+        "harry potter và hòn đá phù thủy": "J.K. Rowling đã bị từ chối bởi 12 nhà xuất bản khác nhau trước khi được nhận.",
+        "1984": "Thuật ngữ 'Big Brother is watching you' xuất phát từ chính cuốn tiểu thuyết này.",
+        "mắt biếc": "Nhà văn Nguyễn Nhật Ánh từng chia sẻ đây là cuốn sách khiến ông tốn nhiều nước mắt nhất.",
+        "thám tử lừng danh conan - tập 1": "Tác giả Gosho Aoyama mất chưa tới 2 tiếng để thiết kế tạo hình cho nhân vật Conan.",
+        "cha giàu cha nghèo": "Ban đầu, cuốn sách được xuất bản dưới dạng tự xuất bản trước khi lọt vào mắt xanh của NXB lớn.",
+        "chí phèo": "Bản thảo đầu tiên của Chí Phèo mang tên 'Cái lò gạch cũ', sau đó mới đổi tên thành Chí Phèo.",
+        "lão hạc": "Hình tượng Lão Hạc được Nam Cao xây dựng dựa trên nguyên mẫu một người nông dân nghèo ở quê hương ông.",
+        "tắt đèn": "Ngô Tất Tố từng nói nhân vật chị Dậu là đốm sáng duy nhất trong bức tranh nông thôn tăm tối thời bấy giờ.",
+        "vang bóng một thời": "Tác phẩm này được Thạch Lam đánh giá là 'Một văn phẩm đạt đến độ hoàn thiện hoàn mỹ'.",
+        "dune (xứ cát)": "Dune được coi là nguồn cảm hứng lớn nhất để George Lucas tạo ra vũ trụ Star Wars sau này.",
+        "đại gia gatsby": "Lúc sinh thời của tác giả, sách bán rất ế ẩm và chỉ trở thành kinh điển sau Thế chiến II.",
+        "deep work: làm việc sâu": "Tác giả Cal Newport chưa bao giờ sử dụng mạng xã hội (Facebook, Twitter) trong suốt đời mình.",
+        "doraemon - tập 1": "Tên 'Doraemon' là sự kết hợp của từ 'Doraneko' (mèo đi lạc) và 'Emon' (hậu tố tên người Nhật xưa)."
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+        flatpickr.localize(flatpickr.l10ns.vn);
+        
+        borrowPicker = flatpickr("#cBorrowDate", { 
+            altInput: true, altFormat: "d/m/Y", dateFormat: "Y-m-d", allowInput: true, 
+            minDate: "today",
+            onChange: function(selectedDates, dateStr, instance) {
+                updateDueDateLimits(selectedDates[0]);
+            }
+        });
+
+        duePicker = flatpickr("#cDueDate", { 
+            altInput: true, altFormat: "d/m/Y", dateFormat: "Y-m-d", allowInput: true,
+            minDate: "today",
+            onOpen: function(selectedDates, dateStr, instance) {
+                if (!document.getElementById('cBorrowDate').value) {
+                    instance.close();
+                    Swal.fire({ title: 'Thông báo', text: 'Vui lòng chọn Ngày nhận sách trước!', icon: 'info', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                }
+            }
+        });
+
+        const sInput = document.getElementById('storeSearch'); if(sInput) sInput.addEventListener('input', runUnifiedSearch);
+        document.querySelectorAll('.cat-btn').forEach(btn => { btn.addEventListener('click', function() { document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); this.classList.add('active'); currentCategory = this.getAttribute('data-cat'); runUnifiedSearch(); }); });
+        document.querySelectorAll('.age-btn').forEach(btn => { btn.addEventListener('click', function() { document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('active')); this.classList.add('active'); currentAge = this.getAttribute('data-age'); runUnifiedSearch(); }); });
+
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const avatarBase64 = document.getElementById('avatarBase64');
+
+        if (avatarInput) {
+            avatarInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (!file.type.startsWith('image/')) { Swal.fire('Lỗi', 'Vui lòng chọn tệp tin hình ảnh!', 'error'); avatarInput.value = ''; return; }
+                    if (file.size > 5 * 1024 * 1024) { Swal.fire('Lỗi', 'Kích thước ảnh quá lớn (tối đa 5MB)!', 'error'); avatarInput.value = ''; return; }
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        if (avatarPreview) avatarPreview.src = event.target.result;
+                        if (avatarBase64) avatarBase64.value = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        runUnifiedSearch(); loadNotifications();
+    });
+
+    function openBookModalByTitle(keyword) {
+        const cards = document.querySelectorAll('.book-card');
+        for (let card of cards) {
+            const rawData = card.getAttribute('data-book');
+            if(rawData) {
+                try {
+                    const book = JSON.parse(decodeURIComponent(rawData));
+                    const bookTitleClean = removeTones(book.title);
+                    const keywordClean = removeTones(keyword);
+                    if (bookTitleClean.includes(keywordClean)) { openDetailModal(card); return; }
+                } catch(e) {}
+            }
+        }
+        Swal.fire('Thông báo', 'Ấn phẩm này hiện không có sẵn trong hệ thống!', 'info');
+    }
+
+    function removeTones(str) { return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim(); }
+    
+    function runUnifiedSearch() {
+        const searchStr = removeTones(document.getElementById('storeSearch').value);
+        const filterType = document.querySelector('input[name="searchScope"]:checked').value;
+        filteredBooks = [];
+        document.querySelectorAll('.book-item').forEach(item => {
+            const t = removeTones(item.getAttribute('data-title') || '');
+            const a = removeTones(item.getAttribute('data-author') || '');
+            let isMatch = (filterType === 'all') ? (t.includes(searchStr) || a.includes(searchStr)) : (filterType==='title' ? t.includes(searchStr) : a.includes(searchStr));
+            let isCat = (currentCategory === 'all' || item.getAttribute('data-category') === currentCategory);
+            let age = parseInt(item.getAttribute('data-age'));
+            let isAge = (currentAge === 'all') || (currentAge==='kid'&&age<12) || (currentAge==='teen'&&age>=12&&age<=15) || (currentAge==='adult'&&age>=16);
+            if (isMatch && isCat && isAge) filteredBooks.push(item); else item.style.display = 'none';
+        });
+        currentPage = 1; renderPage();
+    }
+    
+    function renderPage() {
+        filteredBooks.forEach(i => i.style.display = 'none');
+        const start = (currentPage - 1) * itemsPerPage;
+        const slice = filteredBooks.slice(start, start + itemsPerPage);
+        slice.forEach(i => { i.style.display = ''; i.style.animation = 'fadeInUp 0.4s ease forwards'; });
+        document.getElementById('noResultMsg').classList.toggle('d-none', filteredBooks.length > 0);
+        renderPagination();
+    }
+    
+    function renderPagination() {
+        const pages = Math.ceil(filteredBooks.length / itemsPerPage);
+        const container = document.getElementById('paginationControls');
+        if (pages <= 1) { container.innerHTML = ''; return; }
+
+        let html = `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})"><i class="fas fa-chevron-left"></i></button>`;
+        let startPage = Math.max(1, currentPage - 1);
+        let endPage = Math.min(pages, currentPage + 1);
+        if (currentPage === 1) endPage = Math.min(pages, 3);
+        if (currentPage === pages) startPage = Math.max(1, pages - 2);
+
+        if (startPage > 1) {
+            html += `<button class="page-btn" onclick="changePage(1)">1</button>`;
+            if (startPage > 2) html += `<button class="page-btn border-0 bg-transparent text-muted" disabled>...</button>`;
+        }
+        for (let i = startPage; i <= endPage; i++) {
+            html += `<button class="page-btn ${currentPage === i ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+        }
+        if (endPage < pages) {
+            if (endPage < pages - 1) html += `<button class="page-btn border-0 bg-transparent text-muted" disabled>...</button>`;
+            html += `<button class="page-btn" onclick="changePage(${pages})">${pages}</button>`;
+        }
+        html += `<button class="page-btn" ${currentPage === pages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})"><i class="fas fa-chevron-right"></i></button>`;
+        container.innerHTML = html;
+    }
+    
+    function changePage(p) { currentPage = p; renderPage(); window.scrollTo({ top: 400, behavior: 'smooth' }); }
+
+    function openDetailModal(el) {
+        const book = JSON.parse(decodeURIComponent(el.getAttribute('data-book')));
+        document.getElementById('dTitle').innerText = book.title;
+        document.getElementById('dAuthor').innerHTML = `<i class="fas fa-feather-alt me-2"></i>${book.author}`;
+        document.getElementById('dCategory').innerText = book.category;
+        document.getElementById('dDesc').innerText = book.description || 'Chưa có tóm tắt.';
+        document.getElementById('dCover').src = book.cover_image || 'https://via.placeholder.com/300x450?text=Chưa+có+ảnh+bìa'; 
+        
+        let qtyText = book.quantity > 0 ? `<span class="text-success">${book.quantity}</span>` : `<span class="text-danger">Tạm hết</span>`;
+        document.getElementById('dQty').innerHTML = qtyText;
+
+        let funFact = book.fun_fact;
+        if (!funFact || funFact.trim() === '') {
+            let factKey = book.title.toLowerCase();
+            funFact = funFactsDict[factKey] || "Đọc sách 20 phút mỗi ngày giúp tăng cường khả năng tập trung và giảm 68% nguy cơ suy giảm trí nhớ.";
+        }
+        document.getElementById('dFunFact').innerText = funFact;
+
+        let badgeHtml = '';
+        if(book.min_age > 0) badgeHtml += `<span class="badge bg-danger shadow-sm fs-6 p-2 rounded-pill me-2">${book.min_age}+</span>`;
+        if(book.quantity <= 3 && book.quantity > 0) badgeHtml += `<span class="badge bg-warning text-dark shadow-sm fs-6 p-2 rounded-pill">Sắp hết</span>`;
+        document.getElementById('dBadges').innerHTML = badgeHtml;
+
+        const btnB = document.getElementById('dBtnBorrow'); const btnC = document.getElementById('dBtnCart');
+        if(book.quantity <= 0) { btnB.classList.add('disabled'); btnC.classList.add('disabled'); }
+        else { btnB.classList.remove('disabled'); btnC.classList.remove('disabled'); btnB.onclick = () => { bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide(); setTimeout(() => openConfigModal(book), 400); }; btnC.onclick = btnB.onclick; }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('detailModal')).show();
+    }
+    
+    function openConfigModalFromCard(btn) { const book = JSON.parse(decodeURIComponent(btn.closest('.book-card').getAttribute('data-book'))); openConfigModal(book); }
+    
+    function openConfigModal(book) {
+        currentBook = { id: book.id, title: book.title, maxQty: book.quantity };
+        document.getElementById('cTitle').innerText = book.title;
+        document.getElementById('cAuthor').innerText = book.author;
+        document.getElementById('cCover').src = book.cover_image || 'https://via.placeholder.com/150x220?text=No+Cover';
+        document.getElementById('cMaxQty').innerText = book.quantity;
+        document.getElementById('cQty').value = 1;
+        
+        const today = new Date();
+        borrowPicker.setDate(today);
+        updateDueDateLimits(today);
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('configModal')).show();
+    }
+
+    function updateDueDateLimits(borrowDateObj) { 
+        if (!borrowDateObj) {
+            duePicker.clear(); duePicker.set('minDate', "today"); duePicker.set('maxDate', null);
+            return;
+        }
+        const maxDueDateObj = new Date(borrowDateObj); 
+        maxDueDateObj.setDate(borrowDateObj.getDate() + 14); 
+        duePicker.set('minDate', borrowDateObj); 
+        duePicker.set('maxDate', maxDueDateObj);  
+        duePicker.setDate(maxDueDateObj);
+    }
+    
+    // --- ĐÃ NÂNG CẤP: BẢO VỆ Ô NHẬP SỐ LƯỢNG ---
+    function changeQty(a) { 
+        let i = document.getElementById('cQty'); 
+        let v = parseInt(i.value || 1) + a; 
+        if(v >= 1 && v <= currentBook.maxQty) i.value = v; 
+    }
+    
+    function validateQty() {
+        let i = document.getElementById('cQty');
+        i.value = i.value.replace(/[^0-9]/g, ''); // Xóa ngay dấu âm, dấu chấm hoặc chữ
+    }
+    
+    function finalizeQty() {
+        let i = document.getElementById('cQty');
+        let v = parseInt(i.value);
+        if (isNaN(v) || v < 1) {
+            i.value = 1; // Ép về 1 nếu nhập số 0, số âm hoặc để trống
+        } else if (v > currentBook.maxQty) {
+            i.value = currentBook.maxQty; // Ép về tối đa nếu nhập lố
+            Swal.fire({ toast: true, position: 'top-end', icon: 'warning', title: `Kho chỉ còn ${currentBook.maxQty} cuốn!`, showConfirmButton: false, timer: 3000 });
+        } else {
+            i.value = v; // Xóa số 0 vô nghĩa ở đầu (ví dụ gõ 05 -> 5)
+        }
+    }
+    // ------------------------------------------
+
+    function addToCart() { 
+        finalizeQty(); // Ép chuẩn hóa trước khi gọi API
+        const b = document.getElementById('cBorrowDate').value;
+        if (!b) return Swal.fire('Cảnh báo', 'Vui lòng chọn Ngày nhận sách trước khi bỏ vào tủ!', 'warning');
+        
+        fetch('/api/cart/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: currentBook.id, title: currentBook.title, qty: document.getElementById('cQty').value, bDate: b }) }).then(res => res.json()).then(data => { if(data.success) { document.getElementById('cartCount').innerText = data.cartCount; document.getElementById('cartCount').classList.remove('d-none'); bootstrap.Modal.getInstance(document.getElementById('configModal')).hide(); Swal.fire({ icon: 'success', title: 'Đã thêm!', text: `Đã đưa vào tủ sách chờ mượn.`, timer: 2000, showConfirmButton: false }); } else { Swal.fire({ icon: 'warning', title: 'Đã tồn tại', text: data.msg }); } }); 
+    }
+
+    function proceedToConfirm() {
+        finalizeQty(); // Ép chuẩn hóa trước khi xác nhận
+        const b = document.getElementById('cBorrowDate').value; 
+        const d = document.getElementById('cDueDate').value; 
+        const q = document.getElementById('cQty').value;
+        
+        if (!b || !d) {
+            return Swal.fire('Cảnh báo', 'Vui lòng điền đầy đủ Ngày nhận và Ngày trả sách (hạn chót)!', 'warning');
+        }
+
+        document.getElementById('finalBorrowForm').action = '/borrow/' + currentBook.id;
+        document.getElementById('fBorrowDate').value = b; document.getElementById('fDueDate').value = d; document.getElementById('fQty').value = q;
+        document.getElementById('fTitle').innerText = currentBook.title; document.getElementById('fQtyDisplay').innerText = q + ' cuốn';
+        document.getElementById('fBDateDisplay').innerText = new Date(b).toLocaleDateString('vi-VN');
+        document.getElementById('fDDateDisplay').innerText = new Date(d).toLocaleDateString('vi-VN');
+        bootstrap.Modal.getInstance(document.getElementById('configModal')).hide();
+        setTimeout(() => new bootstrap.Modal(document.getElementById('confirmModal')).show(), 400);
+    }
+
+    function loadNotifications() { 
+        fetch('/api/notifications').then(res => res.json()).then(data => {
+            const list = document.getElementById('notifList'); const badge = document.getElementById('notifCount'); let unread = 0;
+            list.innerHTML = `<li class="p-3 bg-light border-bottom fw-bold text-dark position-sticky top-0 shadow-sm" style="z-index: 10;"><i class="fas fa-bell text-warning me-2"></i>Thông báo của bạn</li>`;
+            if(data.length === 0) { list.innerHTML += `<li class="p-4 text-center text-muted small"><i class="fas fa-box-open fs-2 opacity-25 mb-2"></i><br/>Bạn chưa có thông báo nào</li>`; } 
+            else {
+                data.forEach(n => {
+                    if(n.is_read === 0) unread++;
+                    let icon = 'fa-info-circle text-primary'; if(n.type === 'warning') icon = 'fa-exclamation-triangle text-danger'; if(n.type === 'success') icon = 'fa-check-circle text-success';
+                    list.innerHTML += `<li class="p-3 border-bottom notif-item ${n.is_read === 0 ? 'notif-unread' : ''}"><div class="d-flex align-items-start gap-2"><i class="fas ${icon} mt-1 fs-5"></i><div class="small text-dark" style="line-height: 1.4;">${n.message}<br/><small class="text-muted" style="font-size: 0.7rem;">${new Date(n.created_at).toLocaleString('vi-VN')}</small></div></div></li>`;
+                });
+            }
+            if(unread > 0) { badge.innerText = unread; badge.classList.remove('d-none'); } else { badge.classList.add('d-none'); }
+        });
+    }
+    function markNotifRead() { const badge = document.getElementById('notifCount'); if(!badge.classList.contains('d-none')) { fetch('/api/notifications/read', {method: 'POST'}).then(() => { badge.classList.add('d-none'); }); } }
+    function showRules(e) { e.preventDefault(); Swal.fire({ title: 'Quy Định Thư Viện', text: 'Thời gian mượn tối đa 14 ngày, gia hạn 1 lần (+7 ngày).', icon: 'info' }); }
+</script>
+</body>
+</html>

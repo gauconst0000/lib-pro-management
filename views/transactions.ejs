@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIB-PRO | Quản Lý Giao Dịch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --primary: #4361ee; --bg: #f8fafc; --sidebar-width: 260px; }
+        body { background-color: var(--bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #1e293b; overflow-x: hidden; }
+        
+        /* Sidebar (Giữ nguyên chuẩn thiết kế) */
+        .sidebar { position: fixed; top: 0; left: 0; width: var(--sidebar-width); height: 100vh; background: white; border-right: 1px solid #e2e8f0; z-index: 1000; display: flex; flex-direction: column; padding: 1.5rem; }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; margin-bottom: 2rem; }
+        
+        .nav-link { color: #64748b; font-weight: 600; padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 0.5rem; transition: all 0.2s; }
+        .nav-link i { width: 24px; font-size: 1.1rem; transition: 0.2s; }
+        .nav-link:hover { background: #f1f5f9; color: var(--primary); }
+        .nav-link.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(67, 97, 238, 0.2); }
+        
+        /* Main Content & Tối giản Table */
+        .main-content { margin-left: var(--sidebar-width); padding: 2rem; min-height: 100vh; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 1.5rem 2rem; border-radius: 16px; border: 1px solid #edf2f7; margin-bottom: 2rem; }
+        
+        .table-container { background: white; border-radius: 16px; padding: 1rem; border: 1px solid #edf2f7; }
+        .table-custom th { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; color: #94a3b8; font-weight: 700; border-bottom: 2px solid #f1f5f9; padding: 1rem; }
+        .table-custom td { padding: 1rem; vertical-align: middle; border-bottom: 1px solid #f8fafc; color: #334155; }
+        .table-custom tr:hover td { background-color: #f8fafc; }
+        
+        /* Badges Tối giản (Pastel) */
+        .badge-soft { padding: 0.4rem 0.8rem; border-radius: 6px; font-weight: 600; font-size: 0.75rem; }
+        .bg-soft-warning { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+        .bg-soft-success { background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+        .bg-soft-danger { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .bg-soft-secondary { background-color: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+        /* Nút hành động gọn gàng */
+        .btn-action { padding: 0.4rem 0.8rem; font-size: 0.8rem; font-weight: 600; border-radius: 8px; transition: 0.2s; }
+        .btn-remind { background: white; color: #d97706; border: 1px solid #fcd34d; }
+        .btn-remind:hover { background: #fffbeb; transform: translateY(-1px); }
+        .btn-return { background: white; color: #4361ee; border: 1px solid #a5b4fc; }
+        .btn-return:hover { background: #eff6ff; transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <a href="/" class="brand"><i class="fas fa-layer-group me-2"></i>LIB-PRO</a>
+    
+    <div class="user-badge" data-bs-toggle="modal" data-bs-target="#profileModal" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; display: flex; align-items: center; margin-bottom: 2rem; cursor: pointer; transition: 0.2s;" onmouseover="this.style.borderColor='#4361ee'; this.style.backgroundColor='#f1f5f9'" onmouseout="this.style.borderColor='#e2e8f0'; this.style.backgroundColor='#f8fafc'" title="Chỉnh sửa hồ sơ">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: #4361ee; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+            <img src="<%= user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=4361ee&color=fff` %>" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div class="ms-3 flex-grow-1">
+            <div class="fw-bold fs-6 text-dark" style="line-height: 1.2;"><%= user.fullname %></div>
+            <div class="badge bg-danger mt-1" style="font-size: 0.65rem; letter-spacing: 1px;">ADMIN</div>
+        </div>
+        <i class="fas fa-cog text-muted"></i>
+    </div>
+
+    <div class="text-muted small fw-bold mb-2 ps-2" style="font-size: 0.75rem; letter-spacing: 1px;">MENU QUẢN TRỊ</div>
+    <ul class="nav flex-column mb-auto">
+        <li><a href="/" class="nav-link"><i class="fas fa-chart-pie"></i> Tổng quan</a></li>
+        <li><a href="/books" class="nav-link"><i class="fas fa-book"></i> Kho sách</a></li>
+        <li><a href="/categories" class="nav-link"><i class="fas fa-tags"></i> Danh mục</a></li>
+        <li><a href="/transactions" class="nav-link active"><i class="fas fa-exchange-alt"></i> Mượn/trả</a></li>
+        <li><a href="/users" class="nav-link"><i class="fas fa-users"></i> Người dùng</a></li>
+    </ul>
+    <hr class="text-black-50">
+    <a href="/logout" class="nav-link text-danger mb-0"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+</div>
+
+<% 
+    // Tiền xử lý dữ liệu: Tìm các giao dịch quá hạn
+    const now = new Date();
+    const overdueList = transactions.filter(tx => {
+        if (tx.status === 'returned') return false;
+        const due = new Date(tx.due_date);
+        return !isNaN(due) && due < now;
+    });
+%>
+
+<div class="main-content">
+    <div class="page-header">
+        <h4 class="fw-bold mb-0 text-dark">Quản Lý Giao Dịch Mượn / Trả</h4>
+        
+        <% if (overdueList.length > 0) { %>
+            <button class="btn btn-danger fw-bold rounded-pill shadow-sm px-4 d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#overdueModal">
+                <i class="fas fa-exclamation-circle me-2 fs-5"></i> 
+                <span><%= overdueList.length %> giao dịch quá hạn</span>
+            </button>
+        <% } else { %>
+            <div class="badge bg-soft-success rounded-pill px-3 py-2 text-success">
+                <i class="fas fa-check-circle me-1"></i> Không có sách quá hạn
+            </div>
+        <% } %>
+    </div>
+
+    <div class="table-container">
+        <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+            <h6 class="fw-bold text-dark mb-0">Lịch sử giao dịch (<%= transactions.length %>)</h6>
+            <div class="input-group" style="width: 250px;">
+                <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                <input type="text" id="searchTx" class="form-control bg-light border-start-0 ps-0" placeholder="Tìm người, tên sách..." onkeyup="filterTable()">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom mb-0" id="txTable">
+                <thead>
+                    <tr>
+                        <th width="8%">ID</th>
+                        <th width="22%">Người mượn</th>
+                        <th width="28%">Ấn phẩm</th>
+                        <th width="15%">Thời hạn</th>
+                        <th width="12%">Trạng thái</th>
+                        <th width="15%" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (transactions.length === 0) { %>
+                        <tr><td colspan="6" class="text-center py-5 text-muted">Chưa có giao dịch nào!</td></tr>
+                    <% } else { %>
+                        <% transactions.forEach(tx => { 
+                            let bDate = new Date(tx.borrow_date); let dDate = new Date(tx.due_date);
+                            let isOverdue = tx.status !== 'returned' && !isNaN(dDate) && dDate < now;
+                            
+                            // Thiết lập màu sắc Badge
+                            let statusClass = tx.status === 'returned' ? 'bg-soft-success' : (isOverdue ? 'bg-soft-danger' : 'bg-soft-warning');
+                            let statusText = tx.status === 'returned' ? 'Đã trả' : (isOverdue ? 'Quá hạn' : 'Đang mượn');
+                        %>
+                        <tr class="tx-row">
+                            <td class="fw-bold text-muted">#<%= tx.id %></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="<%= tx.avatar || `https://ui-avatars.com/api/?name=${tx.username}&background=random` %>" class="rounded-circle" width="32" height="32" style="object-fit: cover;">
+                                    <div style="line-height: 1.2;">
+                                        <div class="fw-bold text-dark tx-search-target"><%= tx.fullname %></div>
+                                        <small class="text-muted">@<%= tx.username %></small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark tx-search-target" style="line-height: 1.3;">
+                                    <%= tx.book_title %> 
+                                    <span class="badge bg-soft-secondary ms-1">x<%= tx.quantity || 1 %></span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small" style="line-height: 1.5;">
+                                    <span class="text-muted">Nhận:</span> <span class="fw-medium"><%= isNaN(bDate) ? 'Lỗi' : bDate.toLocaleDateString('vi-VN') %></span><br>
+                                    <span class="text-muted">Hạn:</span> <span class="<%= isOverdue ? 'text-danger fw-bold' : 'fw-medium' %>"><%= isNaN(dDate) ? 'Lỗi' : dDate.toLocaleDateString('vi-VN') %></span>
+                                </div>
+                            </td>
+                            <td><span class="badge-soft <%= statusClass %>"><%= statusText %></span></td>
+                            <td class="text-end">
+                                <% if (tx.status !== 'returned') { %>
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <a href="/remind/<%= tx.id %>" class="btn btn-action btn-remind <%= tx.is_reminded ? 'disabled opacity-50' : '' %>" title="Gửi nhắc nhở">
+                                            <i class="fas fa-bell <%= tx.is_reminded ? '' : 'me-1' %>"></i> <%= tx.is_reminded ? '' : 'Nhắc' %>
+                                        </a>
+                                        <a href="/return/<%= tx.id %>" class="btn btn-action btn-return" title="Xác nhận thu hồi sách">
+                                            <i class="fas fa-box-open me-1"></i> Thu
+                                        </a>
+                                    </div>
+                                <% } else { %>
+                                    <span class="text-muted small"><i class="fas fa-check me-1"></i>Hoàn tất</span>
+                                <% } %>
+                            </td>
+                        </tr>
+                        <% }); %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="overdueModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-danger text-white border-0 py-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-exclamation-triangle me-2"></i> Danh Sách Sách Quá Hạn</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0" style="max-height: 60vh; overflow-y: auto;">
+                <div class="list-group list-group-flush">
+                    <% overdueList.forEach(tx => { 
+                        let dDate = new Date(tx.due_date);
+                        let daysLate = Math.floor((now - dDate) / (1000 * 60 * 60 * 24));
+                    %>
+                        <div class="list-group-item p-4 border-bottom">
+                            <div class="row align-items-center">
+                                <div class="col-md-7">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <img src="<%= tx.avatar || `https://ui-avatars.com/api/?name=${tx.username}&background=random` %>" class="rounded-circle shadow-sm" width="48" height="48" style="object-fit: cover;">
+                                        <div style="line-height: 1.3;">
+                                            <h6 class="fw-bold text-dark mb-1"><%= tx.book_title %> <span class="badge bg-soft-secondary ms-1">x<%= tx.quantity || 1 %></span></h6>
+                                            <div class="small text-muted"><i class="fas fa-user me-1"></i> <%= tx.fullname %> | SĐT: <%= tx.phone || 'N/A' %></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <div class="badge bg-soft-danger px-3 py-2 text-danger fw-bold border-danger-subtle">Trễ <%= daysLate %> ngày</div>
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <a href="/remind/<%= tx.id %>" class="btn btn-sm btn-remind fw-bold <%= tx.is_reminded ? 'disabled opacity-50' : '' %>"><i class="fas fa-bell"></i></a>
+                                    <a href="/return/<%= tx.id %>" class="btn btn-sm btn-return fw-bold"><i class="fas fa-box-open"></i> Thu hồi</a>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="profileModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header bg-light border-0 py-3"><h5 class="fw-bold mb-0 text-dark"><i class="fas fa-user-circle text-primary me-2"></i>Hồ Sơ Cá Nhân</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><form action="/update-profile" method="POST"><div class="text-center mb-4"><div class="avatar-preview-container" style="position: relative; width: 80px; height: 80px; margin: 0 auto; cursor: pointer;" onclick="document.getElementById('avatarInput').click()"><img id="avatarPreview" src="<%= user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=4361ee&color=fff` %>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #e2e8f0;"><div style="position: absolute; bottom: 0; right: 0; background: #4361ee; color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border: 2px solid white;"><i class="fas fa-camera"></i></div></div><input type="file" id="avatarInput" accept="image/*" style="display: none;"><input type="hidden" name="avatar" id="avatarBase64" value="<%= user.avatar || '' %>"></div><div class="row g-3"><div class="col-12"><label class="small fw-bold text-muted mb-1">Họ và tên</label><input type="text" name="fullname" class="form-control" value="<%= user.fullname || '' %>" required></div><div class="col-md-6"><label class="small fw-bold text-muted mb-1">Ngày sinh</label><input type="date" name="dob" class="form-control" value="<%= user.dob || '' %>" required></div><div class="col-md-6"><label class="small fw-bold text-muted mb-1">SĐT</label><input type="text" name="phone" class="form-control" value="<%= user.phone || '' %>" required></div><div class="col-12 mb-3"><label class="small fw-bold text-muted mb-1">Email</label><input type="email" name="email" class="form-control" value="<%= user.email || '' %>" required></div><div class="col-12 text-end"><button type="button" class="btn btn-light fw-bold me-2" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">Lưu Thông Tin</button></div></div></form><hr class="my-4"><div class="d-flex justify-content-between align-items-center bg-danger bg-opacity-10 p-3 rounded-3 border border-danger-subtle"><h6 class="fw-bold text-danger mb-0 small">Bảo mật tài khoản</h6><button class="btn btn-sm btn-danger fw-bold rounded-pill" data-bs-toggle="modal" data-bs-target="#passwordModal">Đổi Mật Khẩu</button></div></div></div></div></div>
+<div class="modal fade" id="passwordModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><form action="/change-password" method="POST" id="passwordForm" class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header bg-danger text-white border-0 py-3"><h5 class="fw-bold mb-0">Đổi Mật Khẩu</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><input type="password" name="oldPassword" class="form-control mb-3" placeholder="Mật khẩu hiện tại" required><input type="password" name="newPassword" id="newPassword" class="form-control mb-3" placeholder="Mới" minlength="6" required><input type="password" id="confirmPassword" class="form-control mb-2" placeholder="Xác nhận" required><button type="submit" class="btn btn-danger w-100 fw-bold py-2 mb-2 rounded-pill">Cập Nhật</button></div></form></div></div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const avatarBase64 = document.getElementById('avatarBase64');
+        if (avatarInput) {
+            avatarInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (!file.type.startsWith('image/')) return alert('Vui lòng chọn ảnh!');
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        if (avatarPreview) avatarPreview.src = event.target.result;
+                        if (avatarBase64) avatarBase64.value = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
+
+<script>
+    // Logic tìm kiếm thời gian thực
+    function filterTable() {
+        const input = document.getElementById("searchTx").value.toLowerCase();
+        const rows = document.querySelectorAll(".tx-row");
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(input) ? "" : "none";
+        });
+    }
+
+    // Hiển thị thông báo (Toast) nếu có
+    const urlParams = new URLSearchParams(window.location.search);
+    if(urlParams.get('status') === 'reminded') Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã gửi lời nhắc nhở!', showConfirmButton: false, timer: 3000 });
+    if(urlParams.get('status') === 'returned') Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã thu hồi sách!', showConfirmButton: false, timer: 3000 });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Tìm tất cả các bảng trong trang Admin
+    const tables = document.querySelectorAll(".table, .table-custom");
+    
+    tables.forEach(table => {
+        const theadTh = table.querySelector("thead th:first-child");
+        const tbody = table.querySelector("tbody");
+        if (!tbody) return;
+        
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+        // Bỏ qua nếu bảng trống (dòng hiển thị chữ "Chưa có dữ liệu")
+        if (rows.length === 0 || (rows[0].querySelector("td") && rows[0].querySelector("td").colSpan > 1)) return;
+
+        // 2. Đổi tên cột ID thành STT và gắn tính năng Sắp xếp
+        if (theadTh && theadTh.innerText.trim().toUpperCase().includes("ID")) {
+            theadTh.innerHTML = `STT <i class="fas fa-sort ms-1 text-primary"></i>`;
+            theadTh.style.cursor = "pointer";
+            theadTh.style.userSelect = "none";
+            theadTh.title = "Nhấn để đảo chiều sắp xếp";
+            
+            let sttAsc = false;
+            // Thuật toán đảo chiều các dòng
+            theadTh.addEventListener("click", function() {
+                sttAsc = !sttAsc;
+                const sortRows = Array.from(tbody.querySelectorAll("tr")).filter(r => r.querySelector(".stt-val"));
+                sortRows.sort((a, b) => {
+                    const valA = parseInt(a.querySelector('.stt-val').innerText);
+                    const valB = parseInt(b.querySelector('.stt-val').innerText);
+                    return sttAsc ? valA - valB : valB - valA;
+                });
+                
+                // Cập nhật lại DOM với hiệu ứng chớp nhẹ để UX mượt hơn
+                sortRows.forEach(row => {
+                    tbody.appendChild(row);
+                    row.style.opacity = '0.4';
+                    setTimeout(() => row.style.opacity = '1', 80);
+                });
+            });
+        }
+
+        // 3. Quét các dòng và đánh lại STT (Số cao nhất lên trên cùng)
+        const totalRows = rows.length;
+        rows.forEach((row, index) => {
+            const firstTd = row.querySelector("td:first-child");
+            if (firstTd) {
+                // Đẩy số cao nhất lên đầu tiên theo đúng ý bạn
+                const stt = totalRows - index; 
+                
+                // Ghi đè giao diện cột đầu tiên (Không ảnh hưởng đến ID ở các nút Xóa/Sửa)
+                firstTd.innerHTML = `#<span class="stt-val">${stt}</span>`;
+                firstTd.classList.add("fw-bold", "text-muted");
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>

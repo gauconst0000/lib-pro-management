@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIB-PRO | Tủ Sách Của Tôi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { background: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; padding-top: 80px; color: #1e293b; }
+        .navbar { background: white; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+        .brand-logo { font-weight: 800; font-size: 1.5rem; color: #4361ee; text-decoration: none; }
+        .history-item { background: white; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid #edf2f7; transition: all 0.3s; display: flex; align-items: center; }
+        .item-borrowing { border-left: 5px solid #f59e0b; }
+        .item-overdue { border-left: 5px solid #ef4444; }
+        .item-returned { border-left: 5px solid #10b981; opacity: 0.7; background: #f8fafc; }
+        .item-icon { width: 55px; height: 55px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-right: 1.5rem; flex-shrink: 0; }
+        .icon-borrowing { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .icon-overdue { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .icon-returned { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .empty-history { text-align: center; padding: 5rem 2rem; background: white; border-radius: 20px; border: 1px dashed #cbd5e1; margin-top: 2rem; }
+        .flash-animate { animation: flash 1s infinite alternate; }
+        @keyframes flash { from { opacity: 1; transform: scale(1); } to { opacity: 0.6; transform: scale(0.95); } }
+        .avatar-preview-container { position: relative; width: 80px; height: 80px; margin: 0 auto; cursor: pointer; }
+        .avatar-preview-container img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #e2e8f0; transition: 0.3s; }
+        .avatar-preview-container:hover img { border-color: #4361ee; opacity: 0.8; }
+        .avatar-camera-icon { position: absolute; bottom: 0; right: 0; background: #4361ee; color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border: 2px solid white; }
+        .notif-menu { width: 320px; max-height: 400px; overflow-y: auto; border-radius: 12px; }
+        .notif-item { transition: 0.2s; white-space: normal; }
+        .notif-item:hover { background: #f8fafc; }
+        .notif-unread { background: #eff6ff; }
+        .notif-menu::-webkit-scrollbar { width: 6px; }
+        .notif-menu::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+        .cart-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 0.65rem; padding: 3px 6px; border-radius: 50%; font-weight: bold; border: 2px solid white;}
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="brand-logo" href="/"><i class="fas fa-layer-group me-2"></i>LIB-PRO</a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/" class="btn btn-light rounded-pill fw-bold small border text-primary"><i class="fas fa-book-open me-2"></i>Tủ sách</a>
+            
+            <div class="dropdown">
+                <button class="btn btn-light border rounded-circle position-relative" style="width: 42px; height: 42px;" data-bs-toggle="dropdown" onclick="markNotifRead()" title="Thông báo">
+                    <i class="fas fa-bell text-warning"></i>
+                    <span id="notifCount" class="cart-badge d-none">0</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 p-0 notif-menu" id="notifList">
+                    <li class="p-3 text-center text-muted small"><i class="fas fa-spinner fa-spin me-2"></i>Đang tải...</li>
+                </ul>
+            </div>
+
+            <div class="dropdown">
+                <div class="d-flex align-items-center p-1 border rounded-pill pe-3 cursor-pointer hover-bg-light" data-bs-toggle="dropdown">
+                    <img src="<%= user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=4361ee&color=fff` %>" class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;">
+                    <div class="small fw-bold text-dark"><%= user.fullname %></div>
+                </div>
+                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2" style="width: 230px; border-radius: 12px;">
+                    <li class="px-3 py-2 border-bottom"><div class="fw-bold text-dark small"><%= user.fullname %></div><div class="text-muted" style="font-size: 0.7rem;">@<%= user.username %></div></li>
+                    <li><a class="dropdown-item py-2 fw-medium text-dark mt-1" href="/my-books"><i class="fas fa-history text-primary me-2 w-15px"></i>Lịch sử mượn trả</a></li>
+                    <li><a class="dropdown-item py-2 fw-medium text-dark" href="#" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="fas fa-user-edit text-success me-2 w-15px"></i>Chỉnh sửa hồ sơ</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item py-2 text-danger fw-bold" href="/logout"><i class="fas fa-sign-out-alt me-2 w-15px"></i>Đăng xuất</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1"><i class="fas fa-history text-primary me-2"></i>Lịch Sử Mượn Của Tôi</h3>
+            <p class="text-muted mb-0 small">Theo dõi danh sách các ấn phẩm bạn đã và đang mượn.</p>
+        </div>
+        <div class="bg-white px-4 py-2 rounded-pill border shadow-sm fw-bold text-primary small">
+            Tổng cộng: <%= history.length %> giao dịch
+        </div>
+    </div>
+
+    <% if(history.length === 0) { %>
+        <div class="empty-history">
+            <i class="fas fa-clipboard-list text-muted opacity-25 mb-3" style="font-size: 5rem;"></i>
+            <h4 class="fw-bold text-dark">Bạn chưa mượn cuốn sách nào!</h4>
+            <p class="text-muted mb-4">Hãy ghé thăm kho sách và chọn cho mình những cuốn sách yêu thích ngay nhé.</p>
+            <a href="/" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm">Tìm sách ngay</a>
+        </div>
+    <% } else { %>
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <% history.forEach(function(item) { 
+                    const bDate = new Date(item.borrow_date); 
+                    const dDate = new Date(item.due_date); 
+                    const now = new Date();
+                    let statusClass = ''; let iconClass = ''; let badgeHtml = '';
+                    
+                    if (item.status === 'returned') {
+                        statusClass = 'item-returned'; iconClass = 'icon-returned';
+                        badgeHtml = '<span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i>Đã hoàn trả</span>';
+                    } else {
+                        if (now > dDate) {
+                            statusClass = 'item-overdue'; iconClass = 'icon-overdue';
+                            badgeHtml = '<span class="badge bg-danger px-3 py-2 rounded-pill shadow-sm"><i class="fas fa-exclamation-triangle me-1"></i>Quá hạn</span>';
+                        } else {
+                            statusClass = 'item-borrowing'; iconClass = 'icon-borrowing';
+                            badgeHtml = '<span class="badge bg-warning text-dark px-3 py-2 rounded-pill shadow-sm"><i class="fas fa-clock me-1"></i>Đang mượn</span>';
+                        }
+                        if (item.is_reminded === 1) {
+                            badgeHtml += '<div class="mt-2"><span class="badge bg-danger ms-1 px-3 py-2 rounded-pill shadow-sm flash-animate border border-white"><i class="fas fa-bell me-1"></i>Bị nhắc nhở</span></div>';
+                            statusClass = 'item-overdue border border-danger bg-danger bg-opacity-10';
+                        }
+                    }
+                %>
+                <div class="history-item <%= statusClass %>">
+                    <div class="item-icon <%= iconClass %>"><i class="fas fa-book"></i></div>
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold text-dark mb-1">
+                            <%= item.book_title %> 
+                            <span class="badge bg-info text-dark ms-2" style="font-size: 0.75rem;">x <%= item.quantity || 1 %> cuốn</span>
+                        </h5>
+                        <div class="mb-2"><span class="badge bg-light text-secondary border"><%= item.category %></span></div>
+                        <div class="d-flex flex-wrap gap-4 small text-muted">
+                            <span><i class="fas fa-calendar-plus text-secondary me-1"></i>Ngày nhận: <strong><%= bDate.toLocaleDateString('vi-VN') %></strong></span>
+                            <span><i class="fas fa-calendar-check text-secondary me-1"></i>Hạn trả: <strong class="<%= (now > dDate && item.status !== 'returned') ? 'text-danger' : '' %>"><%= dDate.toLocaleDateString('vi-VN') %></strong></span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-end ms-3 ps-3 border-start d-flex flex-column align-items-end justify-content-center">
+                        <div class="mb-1"><%- badgeHtml %></div>
+                        <% if(item.status !== 'returned') { %>
+                            <% if(item.is_extended === 0) { %>
+                                <button data-id="<%= item.id %>" data-title="<%= item.book_title %>" onclick="confirmExtend(this)" class="btn btn-sm btn-outline-info rounded-pill fw-bold mt-2" style="font-size: 0.75rem;">
+                                    <i class="fas fa-calendar-plus me-1"></i>Gia hạn (+7 ngày)
+                                </button>
+                            <% } else { %>
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1 rounded-pill mt-2" style="font-size: 0.7rem;"><i class="fas fa-check-double me-1"></i>Đã gia hạn 1 lần</span>
+                            <% } %>
+                            <div class="small text-muted mt-2" style="font-size: 0.7rem;">Vui lòng trả tại quầy</div>
+                        <% } %>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<div class="modal fade" id="profileModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header bg-light border-0 py-3"><h5 class="fw-bold mb-0 text-dark"><i class="fas fa-user-circle text-primary me-2"></i>Hồ Sơ Cá Nhân</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><form action="/update-profile" method="POST"><div class="text-center mb-4"><div class="avatar-preview-container" onclick="document.getElementById('avatarInput').click()"><img id="avatarPreview" src="<%= user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=4361ee&color=fff` %>"><div class="avatar-camera-icon"><i class="fas fa-camera"></i></div></div><input type="file" id="avatarInput" style="display: none;"><input type="hidden" name="avatar" id="avatarBase64" value="<%= user.avatar || '' %>"></div><div class="row g-3"><div class="col-12"><label class="small fw-bold text-muted mb-1">Họ và tên</label><input type="text" name="fullname" class="form-control" value="<%= user.fullname || '' %>" required></div><div class="col-md-6"><label class="small fw-bold text-muted mb-1">Ngày sinh</label><input type="text" name="dob" id="profileDob" class="form-control bg-white" value="<%= user.dob || '' %>" required placeholder="DD/MM/YYYY"></div><div class="col-md-6"><label class="small fw-bold text-muted mb-1">SĐT</label><input type="text" name="phone" class="form-control" value="<%= user.phone || '' %>" required></div><div class="col-12 mb-3"><label class="small fw-bold text-muted mb-1">Email</label><input type="email" name="email" class="form-control" value="<%= user.email || '' %>" required></div><div class="col-12 text-end"><button type="button" class="btn btn-light fw-bold me-2" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">Lưu Thông Tin</button></div></div></form><hr class="my-4"><div class="d-flex justify-content-between align-items-center bg-danger bg-opacity-10 p-3 rounded-3 border border-danger-subtle"><h6 class="fw-bold text-danger mb-0 small">Bảo mật tài khoản</h6><button class="btn btn-sm btn-danger fw-bold rounded-pill" data-bs-toggle="modal" data-bs-target="#passwordModal">Đổi Mật Khẩu</button></div></div></div></div></div>
+<div class="modal fade" id="passwordModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><form action="/change-password" method="POST" id="passwordForm" class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header bg-danger text-white border-0 py-3"><h5 class="fw-bold mb-0">Đổi Mật Khẩu</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><input type="password" name="oldPassword" class="form-control mb-3" placeholder="Mật khẩu hiện tại" required><input type="password" name="newPassword" id="newPassword" class="form-control mb-3" placeholder="Mới" minlength="6" required><input type="password" id="confirmPassword" class="form-control mb-2" placeholder="Xác nhận" required><div id="pwdError" class="text-danger small fw-bold d-none mb-3">Không khớp!</div><button type="submit" class="btn btn-danger w-100 fw-bold py-2 mb-2 rounded-pill">Cập Nhật</button><div class="text-center"><a href="#" class="small text-muted" data-bs-toggle="modal" data-bs-target="#profileModal">Quay lại</a></div></div></form></div></div>
+
+<% if (typeof reminders !== 'undefined' && reminders.length > 0) { %>
+    <script id="reminderData" type="application/json"><%- JSON.stringify(reminders) %></script>
+<% } %>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        flatpickr.localize(flatpickr.l10ns.vn);
+        flatpickr("#profileDob", { altInput: true, altFormat: "d/m/Y", dateFormat: "Y-m-d", allowInput: true, maxDate: "today" });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('status')) {
+            const st = urlParams.get('status'); const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+            if (st === 'checkout_success') { Swal.fire({ icon: 'success', title: 'Thanh toán thành công!', text: 'Hệ thống đã ghi nhận các ấn phẩm bạn mượn. Vui lòng đến quầy thủ thư để nhận sách.', confirmButtonText: 'Đã hiểu' }); }
+            else if (st === 'extended') { Swal.fire({ icon: 'success', title: 'Gia hạn thành công!', text: 'Sách của bạn đã được gia hạn thêm 7 ngày. Bạn có thể kiểm tra Hạn trả mới ở danh sách.' }); }
+            else if (st === 'extend_failed') { Swal.fire({ icon: 'error', title: 'Không thể gia hạn', text: 'Ấn phẩm này đã được gia hạn từ trước hoặc không hợp lệ.' }); }
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        
+        loadNotifications();
+        document.getElementById('avatarInput')?.addEventListener('change', function(e) { const f = e.target.files[0]; if(f) { const r = new FileReader(); r.onload = (ev) => { document.getElementById('avatarPreview').src = ev.target.result; document.getElementById('avatarBase64').value = ev.target.result; }; r.readAsDataURL(f); } });
+        
+        const reminderNode = document.getElementById('reminderData');
+        if (reminderNode) {
+            setTimeout(() => {
+                const reminders = JSON.parse(reminderNode.textContent);
+                let htmlContent = `<div class="mb-3 text-start">Thư viện vừa gửi lời nhắc trả sách cho bạn:</div>`;
+                reminders.forEach(r => {
+                    htmlContent += `<div class="d-flex justify-content-between align-items-center bg-light p-2 rounded border mb-2">
+                        <b class="text-danger small text-start" style="flex:1;">${r.book_title}</b>
+                        ${r.is_extended === 0 ? `<button onclick="window.location.href='/extend/${r.id}'" class="btn btn-sm btn-info text-white rounded-pill ms-2" style="font-size:0.7rem; white-space:nowrap;"><i class="fas fa-calendar-plus"></i> Xin Gia Hạn</button>` : `<span class="badge bg-secondary ms-2" style="font-size:0.65rem;">Hết lượt gia hạn</span>`}
+                    </div>`;
+                });
+                htmlContent += `<div class="small mt-3 text-muted text-start">Vui lòng mang sách đến quầy trả trong thời gian sớm nhất nếu không thể gia hạn!</div>`;
+
+                Swal.fire({ icon: 'warning', title: 'THÔNG BÁO KHẨN', html: htmlContent, confirmButtonText: 'Tôi đã hiểu', confirmButtonColor: '#ef4444', backdrop: `rgba(239, 68, 68, 0.4)` });
+            }, 500);
+        }
+    });
+
+    function confirmExtend(btn) {
+        const id = btn.getAttribute('data-id');
+        const title = btn.getAttribute('data-title');
+        
+        Swal.fire({
+            title: 'Sử dụng quyền Gia hạn?',
+            html: `Mỗi ấn phẩm chỉ có <b>1 quyền gia hạn duy nhất</b> (+7 ngày).<br><br>Bạn có chắc chắn muốn dùng quyền này cho cuốn <b>${title}</b> ngay bây giờ?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#4361ee',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Đồng ý gia hạn',
+            cancelButtonText: 'Để sau'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/extend/' + id;
+            }
+        });
+    }
+
+    function loadNotifications() {
+        fetch('/api/notifications').then(res => res.json()).then(data => {
+            const list = document.getElementById('notifList'); const badge = document.getElementById('notifCount'); let unread = 0;
+            list.innerHTML = `<li class="p-3 bg-light border-bottom fw-bold text-dark position-sticky top-0 shadow-sm" style="z-index: 10;"><i class="fas fa-bell text-warning me-2"></i>Thông báo của bạn</li>`;
+            if(data.length === 0) { list.innerHTML += `<li class="p-4 text-center text-muted small"><i class="fas fa-box-open fs-2 opacity-25 mb-2"></i><br/>Bạn chưa có thông báo nào</li>`; } 
+            else {
+                data.forEach(n => {
+                    if(n.is_read === 0) unread++;
+                    let icon = 'fa-info-circle text-primary'; if(n.type === 'warning') icon = 'fa-exclamation-triangle text-danger'; if(n.type === 'success') icon = 'fa-check-circle text-success';
+                    list.innerHTML += `<li class="p-3 border-bottom notif-item ${n.is_read === 0 ? 'notif-unread' : ''}"><div class="d-flex align-items-start gap-2"><i class="fas ${icon} mt-1 fs-5"></i><div class="small text-dark" style="line-height: 1.4;">${n.message}<br/><small class="text-muted" style="font-size: 0.7rem;">${new Date(n.created_at).toLocaleString('vi-VN')}</small></div></div></li>`;
+                });
+            }
+            if(unread > 0) { badge.innerText = unread; badge.classList.remove('d-none'); } else { badge.classList.add('d-none'); }
+        });
+    }
+    function markNotifRead() { const badge = document.getElementById('notifCount'); if(!badge.classList.contains('d-none')) { fetch('/api/notifications/read', {method: 'POST'}).then(() => { badge.classList.add('d-none'); }); } }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
