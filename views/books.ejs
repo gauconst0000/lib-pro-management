@@ -34,7 +34,6 @@
         .search-input { border-radius: 50px; padding-left: 2.5rem; border-color: #e2e8f0; background: #f8fafc url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2394a3b8" width="16" height="16"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>') no-repeat 12px center; transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(67,97,238,0.1); background-color: white; }
 
-        /* Khung chứa preview ảnh bìa trong modal */
         .cover-preview-container { position: relative; display: inline-block; cursor: pointer; transition: 0.3s; border-radius: 8px; border: 2px dashed #cbd5e1; padding: 4px; background: #f8fafc; }
         .cover-preview-container:hover { border-color: var(--primary); background: #eff6ff; }
         .cover-preview-container img { width: 100%; max-width: 160px; aspect-ratio: 2/3; object-fit: cover; border-radius: 6px; }
@@ -75,19 +74,19 @@
         <h3 class="fw-bold mb-0 text-dark">Quản Lý Kho Sách</h3>
         <div class="d-flex gap-2">
             <button class="btn btn-light border text-success fw-bold px-3 shadow-sm rounded-pill" onclick="exportToExcel()"><i class="fas fa-file-excel me-2"></i>Xuất Excel</button>
-            <button class="btn btn-primary fw-bold px-4 shadow-sm rounded-pill" onclick="openAddModal()"><i class="fas fa-plus me-2"></i>Thêm ấn phẩm</button>
+            <button class="btn btn-primary fw-bold px-4 shadow-sm rounded-pill" onclick="openAddModal()"><i class="fas fa-plus me-2"></i>Thêm mới</button>
         </div>
     </div>
 
     <div class="table-card">
         <div class="table-header">
-            <h5 class="fw-bold mb-0 text-dark">Danh sách ấn phẩm (<%= books.length %>)</h5>
+            <h5 class="fw-bold mb-0 text-dark">Danh sách các đầu sách (<%= books.length %>)</h5>
             <input type="search" id="searchBar" class="form-control search-input" style="width: 300px;" placeholder="Tìm tên sách, tác giả...">
         </div>
         
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0" id="booksTable">
-                <thead><tr><th width="5%" class="text-center">ID</th><th width="40%">THÔNG TIN ẤN PHẨM</th><th width="20%">THỂ LOẠI</th><th width="15%">SỐ LƯỢNG</th><th width="15%" class="text-center no-export">QUẢN LÝ</th></tr></thead>
+                <thead><tr><th width="5%" class="text-center">ID</th><th width="40%">THÔNG TIN SÁCH</th><th width="20%">THỂ LOẠI</th><th width="15%">SỐ LƯỢNG</th><th width="15%" class="text-center no-export">QUẢN LÝ</th></tr></thead>
                 <tbody>
                     <% books.forEach(function(book) { %>
                     <tr class="book-row">
@@ -108,7 +107,7 @@
                         </td>
                     </tr>
                     <% }); %>
-                    <% if(books.length === 0) { %><tr><td colspan="5" class="text-center py-5 text-muted"><i class="fas fa-box-open fs-1 opacity-25 mb-3 d-block"></i>Kho sách đang trống. Hãy thêm ấn phẩm mới!</td></tr><% } %>
+                    <% if(books.length === 0) { %><tr><td colspan="5" class="text-center py-5 text-muted"><i class="fas fa-box-open fs-1 opacity-25 mb-3 d-block"></i>Kho sách đang trống. Hãy thêm sách mới!</td></tr><% } %>
                 </tbody>
             </table>
         </div>
@@ -119,14 +118,14 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <form id="bookForm" method="POST" action="/add" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header bg-light border-bottom-0 py-3">
-                <h5 class="modal-title fw-bold text-dark" id="modalTitle"><i class="fas fa-plus-circle text-primary me-2"></i>Thêm Ấn Phẩm Mới</h5>
+                <h5 class="modal-title fw-bold text-dark" id="modalTitle"><i class="fas fa-plus-circle text-primary me-2"></i>Thêm SÁCH Mới</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 bg-white">
                 <input type="hidden" name="id" id="bId">
                 <div class="row g-4">
                     <div class="col-md-4 text-center">
-                        <label class="fw-bold small text-muted mb-2 d-block text-start">Ảnh bìa ấn phẩm</label>
+                        <label class="fw-bold small text-muted mb-2 d-block text-start">Ảnh bìa sách</label>
                         <div class="cover-preview-container mt-1" onclick="document.getElementById('bCoverFile').click()">
                             <img id="bCoverPreview" src="https://via.placeholder.com/200x300?text=Tải+ảnh+lên">
                             <div class="cover-camera-icon"><i class="fas fa-camera"></i></div>
@@ -138,20 +137,24 @@
                     
                     <div class="col-md-8">
                         <div class="row g-3">
-                            <div class="col-12"><label class="fw-bold small text-muted mb-1">Tên sách</label><input type="text" name="title" id="bTitle" class="form-control" required placeholder="Nhập tên tựa sách..."></div>
-                            <div class="col-12"><label class="fw-bold small text-muted mb-1">Tác giả</label><input type="text" name="author" id="bAuthor" class="form-control" required placeholder="Tên tác giả..."></div>
-                            <div class="col-md-6"><label class="fw-bold small text-muted mb-1">Thể loại</label><select name="category" id="bCategory" class="form-select" required><% categories.forEach(function(c) { %><option value="<%= c.name %>"><%= c.name %></option><% }); %></select></div>
-                            <div class="col-md-3"><label class="fw-bold small text-muted mb-1">Số lượng</label><input type="number" name="quantity" id="bQty" class="form-control" value="1" min="0" required></div>
-                            <div class="col-md-3"><label class="fw-bold small text-muted mb-1">Độ tuổi</label><input type="number" name="min_age" id="bAge" class="form-control" value="0" min="0" placeholder="VD: 16"></div>
-                            <div class="col-12"><label class="fw-bold small text-muted mb-1">Tóm tắt nội dung</label><textarea name="description" id="bDesc" class="form-control" rows="4" placeholder="Mô tả ngắn về cuốn sách..."></textarea></div>
-                            <div class="col-12"><label class="fw-bold small text-muted mb-1">Có thể bạn chưa biết? (Sự thật thú vị)</label><input type="text" name="fun_fact" id="bFunFact" class="form-control" placeholder="VD: Cuốn sách này từng bị từ chối 12 lần..."></div>
+                            <div class="col-12"><label class="fw-bold small text-muted mb-1">Tên sách <span class="text-danger">*</span></label><input type="text" name="title" id="bTitle" class="form-control" required placeholder="Nhập tên tựa sách..."></div>
+                            <div class="col-12"><label class="fw-bold small text-muted mb-1">Tác giả <span class="text-danger">*</span></label><input type="text" name="author" id="bAuthor" class="form-control" required placeholder="Tên tác giả..."></div>
+                            <div class="col-md-6"><label class="fw-bold small text-muted mb-1">Thể loại <span class="text-danger">*</span></label><select name="category" id="bCategory" class="form-select" required><% categories.forEach(function(c) { %><option value="<%= c.name %>"><%= c.name %></option><% }); %></select></div>
+                            <div class="col-md-3"><label class="fw-bold small text-muted mb-1">Số lượng <span class="text-danger">*</span></label><input type="number" name="quantity" id="bQty" class="form-control" value="1" min="0" required></div>
+                            
+                            <div class="col-md-3"><label class="fw-bold small text-muted mb-1">Độ tuổi</label><input type="number" name="min_age" id="bAge" class="form-control" placeholder="VD: 16 (Tùy chọn)"></div>
+                            <div class="col-12"><label class="fw-bold small text-muted mb-1">Tóm tắt nội dung <span class="text-danger">*</span></label><textarea name="description" id="bDesc" class="form-control" rows="4" required placeholder="Mô tả ngắn về cuốn sách..."></textarea></div>
+                            <div class="col-12"><label class="fw-bold small text-muted mb-1">Có thể bạn chưa biết? (Sự thật thú vị)</label><input type="text" name="fun_fact" id="bFunFact" class="form-control" placeholder="Để trống hệ thống sẽ tự điền mặc định..."></div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer bg-light border-top-0 p-3">
-                <button type="button" class="btn btn-light border fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
-                <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm" id="modalSubmitBtn">Lưu ấn phẩm</button>
+            <div class="modal-footer bg-light border-top-0 p-3 d-flex justify-content-between align-items-center">
+                <span class="small text-danger fst-italic fw-medium"><i class="fas fa-asterisk fa-xs me-1"></i>Các trường có dấu sao là thông tin bắt buộc.</span>
+                <div>
+                    <button type="button" class="btn btn-light border fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm" id="modalSubmitBtn">Lưu Sách</button>
+                </div>
             </div>
         </form>
     </div>
@@ -179,6 +182,21 @@
                 }
             });
         }
+        
+        const bookForm = document.getElementById('bookForm');
+        if(bookForm) {
+            bookForm.addEventListener('submit', function(e) {
+                const ageInput = document.getElementById('bAge');
+                const funFactInput = document.getElementById('bFunFact');
+                
+                if (!ageInput.value || ageInput.value.trim() === '') {
+                    ageInput.value = 0;
+                }
+                if (!funFactInput.value || funFactInput.value.trim() === '') {
+                    funFactInput.value = "Đọc sách 20 phút mỗi ngày giúp tăng cường khả năng tập trung và giảm 68% nguy cơ suy giảm trí nhớ.";
+                }
+            });
+        }
     });
 </script>
 
@@ -189,8 +207,7 @@
         const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
         if(urlParams.has('status')) {
             const st = urlParams.get('status');
-            // CÁC THÔNG BÁO TOAST (Giữ nguyên các dòng cũ và thêm dòng dưới đây)
-            if(urlParams.get('status') === 'duplicate') Swal.fire('Cảnh báo', 'Ấn phẩm này ĐÃ TỒN TẠI trong kho! Vui lòng tìm kiếm và dùng tính năng "Sửa" để cập nhật số lượng thay vì thêm mới.', 'warning');
+            if(urlParams.get('status') === 'duplicate') Swal.fire('Cảnh báo', 'Sách này ĐÃ TỒN TẠI trong kho! Vui lòng tìm kiếm và dùng tính năng "Sửa" để cập nhật số lượng thay vì thêm mới.', 'warning');
             if(st === 'added') Toast.fire({ icon: 'success', title: 'Thêm sách thành công!' });
             else if(st === 'updated') Toast.fire({ icon: 'success', title: 'Cập nhật thành công!' });
             else if(st === 'deleted') Toast.fire({ icon: 'info', title: 'Đã xóa sách khỏi kho.' });
@@ -205,15 +222,12 @@
             });
         });
 
-        // ĐÃ THÊM: Xử lý sự kiện khi Admin chọn file ảnh từ máy tính
         document.getElementById('bCoverFile').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(event) {
-                    // Cập nhật ảnh hiển thị
                     document.getElementById('bCoverPreview').src = event.target.result;
-                    // Đưa chuỗi mã hóa ảnh (Base64) vào thẻ input ẩn để gửi lên Backend
                     document.getElementById('bCover').value = event.target.result;
                 };
                 reader.readAsDataURL(file);
@@ -238,14 +252,13 @@
 
     function openAddModal() {
         document.getElementById('bookForm').action = '/add';
-        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus-circle text-primary me-2"></i>Thêm Ấn Phẩm Mới';
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus-circle text-primary me-2"></i>Thêm Sách Mới';
         document.getElementById('modalSubmitBtn').innerText = 'Thêm mới';
         document.getElementById('bookForm').reset();
         document.getElementById('bId').value = '';
         document.getElementById('bDesc').value = ''; 
         document.getElementById('bFunFact').value = '';
         
-        // Đặt lại ảnh mặc định
         document.getElementById('bCoverPreview').src = 'https://via.placeholder.com/200x300?text=Tải+ảnh+lên';
         document.getElementById('bCover').value = '';
         
@@ -260,7 +273,7 @@
 
     function openEditModal(book) {
         document.getElementById('bookForm').action = '/update-book';
-        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit text-warning me-2"></i>Chỉnh Sửa Ấn Phẩm';
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit text-warning me-2"></i>Chỉnh Sửa Sách';
         document.getElementById('modalSubmitBtn').innerText = 'Cập nhật';
         
         document.getElementById('bId').value = book.id;
@@ -268,11 +281,10 @@
         document.getElementById('bAuthor').value = book.author;
         document.getElementById('bCategory').value = book.category;
         document.getElementById('bQty').value = book.quantity;
-        document.getElementById('bAge').value = book.min_age;
+        document.getElementById('bAge').value = book.min_age || ''; 
         document.getElementById('bDesc').value = book.description || '';
         document.getElementById('bFunFact').value = book.fun_fact || '';
         
-        // Hiển thị lại ảnh bìa hiện tại của sách (nếu có)
         document.getElementById('bCoverPreview').src = book.cover_image || 'https://via.placeholder.com/200x300?text=Tải+ảnh+lên';
         document.getElementById('bCover').value = book.cover_image || '';
         
@@ -282,13 +294,12 @@
     function handleDelete(btn) {
         const id = btn.getAttribute('data-id');
         const title = btn.getAttribute('data-title');
-        Swal.fire({ title: 'Xóa ấn phẩm?', html: `Bạn có chắc chắn muốn xóa cuốn <b>${title}</b> khỏi hệ thống? Dữ liệu không thể khôi phục.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b', confirmButtonText: 'Xóa ngay', cancelButtonText: 'Hủy bỏ' }).then((result) => { if (result.isConfirmed) { window.location.href = '/delete-book/' + id; } });
+        Swal.fire({ title: 'Xóa sách?', html: `Bạn có chắc chắn muốn xóa cuốn <b>${title}</b> khỏi hệ thống? Dữ liệu không thể khôi phục.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b', confirmButtonText: 'Xóa ngay', cancelButtonText: 'Hủy bỏ' }).then((result) => { if (result.isConfirmed) { window.location.href = '/delete-book/' + id; } });
     }
     
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    // 1. Tìm tất cả các bảng trong trang Admin
     const tables = document.querySelectorAll(".table, .table-custom");
     
     tables.forEach(table => {
@@ -297,10 +308,8 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!tbody) return;
         
         const rows = Array.from(tbody.querySelectorAll("tr"));
-        // Bỏ qua nếu bảng trống (dòng hiển thị chữ "Chưa có dữ liệu")
         if (rows.length === 0 || (rows[0].querySelector("td") && rows[0].querySelector("td").colSpan > 1)) return;
 
-        // 2. Đổi tên cột ID thành STT và gắn tính năng Sắp xếp
         if (theadTh && theadTh.innerText.trim().toUpperCase().includes("ID")) {
             theadTh.innerHTML = `STT <i class="fas fa-sort ms-1 text-primary"></i>`;
             theadTh.style.cursor = "pointer";
@@ -308,7 +317,6 @@ document.addEventListener("DOMContentLoaded", function() {
             theadTh.title = "Nhấn để đảo chiều sắp xếp";
             
             let sttAsc = false;
-            // Thuật toán đảo chiều các dòng
             theadTh.addEventListener("click", function() {
                 sttAsc = !sttAsc;
                 const sortRows = Array.from(tbody.querySelectorAll("tr")).filter(r => r.querySelector(".stt-val"));
@@ -318,7 +326,6 @@ document.addEventListener("DOMContentLoaded", function() {
                     return sttAsc ? valA - valB : valB - valA;
                 });
                 
-                // Cập nhật lại DOM với hiệu ứng chớp nhẹ để UX mượt hơn
                 sortRows.forEach(row => {
                     tbody.appendChild(row);
                     row.style.opacity = '0.4';
@@ -327,15 +334,11 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
 
-        // 3. Quét các dòng và đánh lại STT (Số cao nhất lên trên cùng)
         const totalRows = rows.length;
         rows.forEach((row, index) => {
             const firstTd = row.querySelector("td:first-child");
             if (firstTd) {
-                // Đẩy số cao nhất lên đầu tiên theo đúng ý bạn
                 const stt = totalRows - index; 
-                
-                // Ghi đè giao diện cột đầu tiên (Không ảnh hưởng đến ID ở các nút Xóa/Sửa)
                 firstTd.innerHTML = `#<span class="stt-val">${stt}</span>`;
                 firstTd.classList.add("fw-bold", "text-muted");
             }
@@ -346,38 +349,33 @@ document.addEventListener("DOMContentLoaded", function() {
 <div id="adminPaginationControls" class="mt-4 d-flex justify-content-center gap-2 pb-4"></div>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    // 1. Tìm bảng dữ liệu
     const table = document.querySelector(".table, .table-custom");
     if (!table) return;
     const tbody = table.querySelector("tbody");
     if (!tbody) return;
     
     let allRows = Array.from(tbody.querySelectorAll("tr"));
-    // Bỏ qua nếu bảng trống (dòng ghi "Chưa có dữ liệu")
     if (allRows.length === 0 || (allRows[0].querySelector("td") && allRows[0].querySelector("td").colSpan > 1)) return;
 
     let filteredRows = [...allRows];
     let currentPage = 1;
-    const itemsPerPage = 10; // Đặt 10 cuốn 1 trang cho gọn gàng
+    const itemsPerPage = 10;
     
-    // 2. Chuyển khung phân trang xuống dưới cùng của bảng
     const paginationContainer = document.getElementById("adminPaginationControls");
     table.parentElement.parentElement.appendChild(paginationContainer);
 
-    // 3. Hàm Render: Chỉ hiển thị sách của trang hiện tại
     window.renderTablePage = function() {
-        allRows.forEach(row => row.style.display = "none"); // Ẩn hết
+        allRows.forEach(row => row.style.display = "none");
         const start = (currentPage - 1) * itemsPerPage;
         const slice = filteredRows.slice(start, start + itemsPerPage);
         
         slice.forEach(row => {
-            row.style.display = ""; // Hiện lên
+            row.style.display = ""; 
             row.style.animation = 'fadeInUp 0.3s ease forwards';
         });
         renderAdminPagination();
     };
 
-    // 4. Hàm Render nút bấm phân trang (Giống hệt giao diện Store)
     function renderAdminPagination() {
         const pages = Math.ceil(filteredRows.length / itemsPerPage);
         if (pages <= 1) { paginationContainer.innerHTML = ''; return; }
@@ -405,45 +403,39 @@ document.addEventListener("DOMContentLoaded", function() {
         paginationContainer.innerHTML = html;
     }
 
-    // 5. Hàm chuyển trang
     window.changeAdminPage = function(p) { 
         currentPage = p; 
         renderTablePage(); 
         window.scrollTo({ top: 0, behavior: 'smooth' }); 
     };
 
-    // 6. VIẾT ĐÈ (OVERRIDE) LẠI Ô TÌM KIẾM ĐỂ KHÔNG BỊ XUNG ĐỘT
     const searchInput = document.querySelector('input[placeholder*="Tìm"]');
     if (searchInput) {
-        // "Luộc" sự kiện onkeyup cũ bằng cách nhân bản thẻ input
         const newSearchInput = searchInput.cloneNode(true);
         searchInput.parentNode.replaceChild(newSearchInput, searchInput);
         
         newSearchInput.addEventListener("input", function() {
             const term = this.value.toLowerCase();
             filteredRows = allRows.filter(row => row.innerText.toLowerCase().includes(term));
-            currentPage = 1; // Tìm kiếm thì phải quay về trang 1
+            currentPage = 1;
             renderTablePage();
         });
     }
 
-    // 7. Tích hợp trơn tru với tính năng Đảo chiều STT
     const theadTh = table.querySelector("thead th:first-child");
     if(theadTh) {
         theadTh.addEventListener("click", () => {
             setTimeout(() => {
-                // Cập nhật lại mảng dữ liệu sau khi dòng đã bị đảo ngược
                 allRows = Array.from(tbody.querySelectorAll("tr"));
                 const searchBox = document.querySelector('input[placeholder*="Tìm"]');
                 const term = searchBox && searchBox.value ? searchBox.value.toLowerCase() : "";
                 filteredRows = term ? allRows.filter(row => row.innerText.toLowerCase().includes(term)) : [...allRows];
-                currentPage = 1; // Sắp xếp lại thì cho quay về trang 1
+                currentPage = 1; 
                 renderTablePage();
-            }, 100); // Chờ thuật toán cũ lật dòng xong
+            }, 100);
         });
     }
 
-    // Kích hoạt ngay lần đầu load trang
     renderTablePage();
 });
 </script>
