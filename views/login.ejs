@@ -31,6 +31,16 @@
     </style>
 </head>
 <body>
+<style>
+    body { animation: fadeInPage 0.6s ease forwards; }
+    @keyframes fadeInPage { from { opacity: 0; } to { opacity: 1; } }
+    
+    .btn-back-home { position: absolute; top: 25px; left: 25px; z-index: 1000; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.9); box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: 0.3s; color: #4361ee; text-decoration: none; border: 1px solid #e2e8f0; }
+    .btn-back-home:hover { background: #4361ee; color: white; transform: translateX(-4px); box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3); }
+</style>
+<a href="/" class="btn-back-home" title="Về trang chủ">
+    <i class="fas fa-arrow-left fs-5"></i>
+</a>
 
 <div class="floating-bg" id="bgContainer"></div>
 
@@ -63,7 +73,7 @@
         </div>
         <button type="submit" class="btn btn-primary w-100 mb-3"><i class="fas fa-sign-in-alt me-2"></i>Đăng Nhập</button>
     </form>
-    <div class="small text-muted">Bạn chưa có tài khoản? <a href="/register" class="fw-bold text-primary text-decoration-none">Đăng ký ngay</a></div>
+    <div class="small text-muted">Bạn chưa có tài khoản? <a href="/register" class="text-primary fw-bold text-decoration-none">Đăng ký ngay</a></div>
 </div>
 
 <script id="coversData" type="application/json">

@@ -40,6 +40,20 @@
         .cover-camera-icon { position: absolute; bottom: -10px; right: -10px; background: var(--primary); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; border: 3px solid white; box-shadow: 0 4px 10px rgba(67,97,238,0.3); transition: 0.3s; }
         .cover-preview-container:hover .cover-camera-icon { transform: scale(1.1); }
     </style>
+<script>
+        if (localStorage.getItem('libpro_theme') === 'dark') { document.documentElement.classList.add('dark-mode'); }
+    </script>
+    <style>
+        html.dark-mode { --bg-body: #0f172a; --bg-card: #1e293b; --text-main: #f8fafc; --text-muted: #cbd5e1; --border-color: #334155; }
+        html.dark-mode body { background-color: var(--bg-body); color: var(--text-main); }
+        html.dark-mode .sidebar, html.dark-mode .main-content .page-header, html.dark-mode .table-container, html.dark-mode .modal-content, html.dark-mode .dashboard-box, html.dark-mode .stat-card { background-color: var(--bg-card) !important; border-color: var(--border-color) !important; color: var(--text-main) !important; }
+        html.dark-mode .text-dark { color: var(--text-main) !important; }
+        html.dark-mode .bg-light, html.dark-mode .form-control { background-color: var(--bg-body) !important; border-color: var(--border-color) !important; color: var(--text-main) !important; }
+        html.dark-mode .text-muted { color: var(--text-muted) !important; }
+        html.dark-mode td, html.dark-mode th { border-color: var(--border-color) !important; color: var(--text-main) !important; }
+        html.dark-mode tr:hover td { background-color: rgba(67, 97, 238, 0.1) !important; }
+        html.dark-mode .modal-header.bg-light { background-color: var(--bg-body) !important; }
+    </style>
 </head>
 <body>
 
@@ -59,7 +73,7 @@
 
     <div class="text-muted small fw-bold mb-2 ps-2" style="font-size: 0.75rem; letter-spacing: 1px;">MENU QUẢN TRỊ</div>
     <ul class="nav flex-column mb-auto">
-        <li><a href="/" class="nav-link"><i class="fas fa-chart-pie"></i> Tổng quan</a></li>
+        <li><a href="/dashboard" class="nav-link"><i class="fas fa-chart-pie"></i> Tổng quan</a></li>
         <li><a href="/books" class="nav-link active"><i class="fas fa-book"></i> Kho sách</a></li>
         <li><a href="/categories" class="nav-link"><i class="fas fa-tags"></i> Danh mục</a></li>
         <li><a href="/transactions" class="nav-link"><i class="fas fa-exchange-alt"></i> Mượn/trả</a></li>

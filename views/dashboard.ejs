@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIB-PRO | Tổng Quan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        if (localStorage.getItem('libpro_theme') === 'dark') { document.documentElement.classList.add('dark-mode'); }
+    </script>
+
+    <style>
+        :root { --primary: #4361ee; --sidebar-width: 260px; --bg-body: #f8fafc; --bg-card: #ffffff; --text-main: #1e293b; --text-muted: #64748b; --border-color: #edf2f7; }
+        
+        html.dark-mode { --bg-body: #0f172a; --bg-card: #1e293b; --text-main: #f8fafc; --text-muted: #cbd5e1; --border-color: #334155; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        body { background-color: var(--bg-body); color: var(--text-main); font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+        
+        .sidebar { position: fixed; top: 0; left: 0; width: var(--sidebar-width); height: 100vh; background: var(--bg-card); border-right: 1px solid var(--border-color); z-index: 1000; display: flex; flex-direction: column; padding: 1.5rem; transition: background-color 0.3s; }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; margin-bottom: 2rem; }
+        
+        .nav-link { color: var(--text-muted); font-weight: 600; padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 0.5rem; transition: all 0.2s; }
+        .nav-link i { width: 24px; font-size: 1.1rem; transition: 0.2s; }
+        .nav-link:hover { background: rgba(67, 97, 238, 0.1); color: var(--primary); }
+        .nav-link.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(67, 97, 238, 0.2); }
+        
+        .main-content { margin-left: var(--sidebar-width); padding: 2rem; min-height: 100vh; }
+        
+        /* ĐÃ FIX: Chuyển viền bo xanh ra ngoài thẻ Page Header */
+        .page-header { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 1.5rem 2rem; border-radius: 16px; border: 1px solid var(--border-color); border-left: 6px solid var(--primary); margin-bottom: 2rem; transition: 0.3s; }
+        
+        .stat-card { background: var(--bg-card); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; transition: 0.3s; box-shadow: 0 2px 10px rgba(0,0,0,0.02); cursor: pointer; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(67, 97, 238, 0.1); border-color: var(--primary); }
+        .stat-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+        .stat-title { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+        .stat-number { font-size: 2rem; font-weight: 900; color: var(--text-main); line-height: 1; }
+
+        .dashboard-box { background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); padding: 1.5rem; height: 100%; transition: 0.3s;}
+        
+        html.dark-mode .text-dark { color: var(--text-main) !important; }
+        html.dark-mode .bg-light { background-color: var(--bg-body) !important; }
+        html.dark-mode .list-group-item { background-color: transparent; border-color: var(--border-color); color: var(--text-main); }
+        html.dark-mode .form-control { background-color: var(--bg-body); border-color: var(--border-color); color: var(--text-main); }
+        html.dark-mode .modal-content { background-color: var(--bg-card); }
+        html.dark-mode .modal-header.bg-light { background-color: var(--bg-body) !important; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <a href="/dashboard" class="brand"><i class="fas fa-layer-group me-2"></i>LIB-PRO</a>
+    
+    <div class="user-badge" data-bs-toggle="modal" data-bs-target="#profileModal" style="background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; display: flex; align-items: center; margin-bottom: 2rem; cursor: pointer; transition: 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'" title="Chỉnh sửa hồ sơ">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+            <img src="<%= user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=4361ee&color=fff` %>" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div class="ms-3 flex-grow-1">
+            <div class="fw-bold fs-6 text-dark" style="line-height: 1.2;"><%= user.fullname %></div>
+            <div class="badge bg-danger mt-1" style="font-size: 0.65rem; letter-spacing: 1px;">ADMIN</div>
+        </div>
+        <i class="fas fa-cog text-muted"></i>
+    </div>
+
+    <div class="text-muted small fw-bold mb-2 ps-2" style="font-size: 0.75rem; letter-spacing: 1px;">MENU QUẢN TRỊ</div>
+    <ul class="nav flex-column mb-auto">
+        <li><a href="/dashboard" class="nav-link active"><i class="fas fa-chart-pie"></i> Tổng quan</a></li>
+        <li><a href="/books" class="nav-link"><i class="fas fa-book"></i> Kho sách</a></li>
+        <li><a href="/categories" class="nav-link"><i class="fas fa-tags"></i> Danh mục</a></li>
+        <li><a href="/transactions" class="nav-link"><i class="fas fa-exchange-alt"></i> Mượn/trả</a></li>
+        <li><a href="/users" class="nav-link"><i class="fas fa-users"></i> Người dùng</a></li>
+    </ul>
+    
+    <div class="mt-auto">
+        <hr class="text-black-50 my-3">
+        <a href="/logout" class="nav-link text-danger mb-0"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="page-header shadow-sm">
+        <h4 class="fw-bold mb-0 text-dark">Bảng Điều Khiển Trung Tâm</h4>
+        <div class="d-flex gap-2">
+            <div class="badge bg-soft-primary text-primary px-3 py-2 rounded-pill border border-primary fw-bold d-flex align-items-center">
+                <i class="fas fa-bolt me-2"></i> Real-time Data
+            </div>
+            <button onclick="exportDashboard()" class="btn btn-success fw-bold px-4 rounded-pill shadow-sm">
+                <i class="fas fa-file-excel me-2"></i> Xuất Báo Cáo
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card" onclick="window.location.href='/books'" title="Đến Kho Sách">
+                <div><div class="stat-title">Tựa Sách</div><div class="stat-number"><%= stats.titles %></div></div>
+                <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;"><i class="fas fa-book"></i></div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" onclick="window.location.href='/categories'" title="Đến Danh Mục">
+                <div><div class="stat-title">Tổng Danh Mục</div><div class="stat-number"><%= stats.categories %></div></div>
+                <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;"><i class="fas fa-tags"></i></div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" onclick="window.location.href='/users'" title="Đến Người Dùng">
+                <div><div class="stat-title">Độc Giả</div><div class="stat-number"><%= stats.users %></div></div>
+                <div class="stat-icon" style="background: rgba(236, 72, 153, 0.1); color: #ec4899;"><i class="fas fa-users"></i></div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card" onclick="window.location.href='/transactions'" title="Đến Mượn/Trả">
+                <div><div class="stat-title">Đang Giao Dịch</div><div class="stat-number"><%= stats.activeBorrows %></div></div>
+                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;"><i class="fas fa-exchange-alt"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="dashboard-box shadow-sm">
+                <h6 class="fw-bold text-dark mb-4"><i class="fas fa-chart-bar text-primary me-2"></i>Thống Kê Tình Trạng Sách</h6>
+                <div style="height: 300px; width: 100%;">
+                    <div id="chartDataStore" data-borrow="<%= chartData.borrowing %>" data-overdue="<%= chartData.overdue %>" data-return="<%= chartData.returned %>" style="display:none;"></div>
+                    <canvas id="statusBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="dashboard-box shadow-sm">
+                <h6 class="fw-bold text-dark mb-3"><i class="fas fa-fire text-danger me-2"></i>Top 5 Sách Thịnh Hành</h6>
+                <table id="topBooksTable" style="display: none;">
+                    <thead><tr><th>Xếp hạng</th><th>Tên Sách</th><th>Lượt mượn</th></tr></thead>
+                    <tbody>
+                        <% topBooks.forEach((book, idx) => { %>
+                            <tr><td><%= idx + 1 %></td><td><%= book.book_title %></td><td><%= book.borrow_count %></td></tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+                <div class="list-group list-group-flush border-top border-bottom">
+                    <% if (topBooks.length === 0) { %>
+                        <div class="text-center py-4 text-muted">Chưa có dữ liệu mượn sách.</div>
+                    <% } else { %>
+                        <% topBooks.forEach((book, idx) => { 
+                            let rankColor = idx === 0 ? 'bg-warning text-dark' : (idx === 1 ? 'bg-secondary text-white' : (idx === 2 ? 'bg-danger text-white' : 'bg-light text-dark border'));
+                        %>
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="badge rounded-circle p-2 <%= rankColor %>" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 1rem;"><%= idx + 1 %></div>
+                                    <div class="fw-bold text-dark"><%= book.book_title %></div>
+                                </div>
+                                <span class="badge bg-soft-primary text-primary rounded-pill px-3 py-2"><%= book.borrow_count %> lượt mượn</span>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="profileModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px;"><div class="modal-header bg-light border-0 py-3"><h5 class="fw-bold mb-0 text-dark"><i class="fas fa-user-circle text-primary me-2"></i>Hồ Sơ Cá Nhân</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><form action="/update-profile" method="POST" onsubmit="this.querySelector('button[type=submit]').disabled = true; this.querySelector('button[type=submit]').innerHTML = '<i class=\'fas fa-spinner fa-spin me-2\'></i>Đang lưu...';"><div class="text-center mb-4"><div class="avatar-preview-container" style="position: relative; width: 80px; height: 80px; margin: 0 auto; cursor: pointer;" onclick="document.getElementById('avatarInput').click()"><img id="avatarPreview" src="<%= user.avatar || `https://ui-avatars.com/api/?name=${user.username}&background=4361ee&color=fff` %>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #e2e8f0;"><div style="position: absolute; bottom: 0; right: 0; background: #4361ee; color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; border: 2px solid white;"><i class="fas fa-camera"></i></div></div><input type="file" id="avatarInput" accept="image/*" style="display: none;"><input type="hidden" name="avatar" id="avatarBase64" value="<%= user.avatar || '' %>"></div><div class="row g-3"><div class="col-12"><label class="small fw-bold text-muted mb-1">Họ và tên</label><input type="text" name="fullname" class="form-control" value="<%= user.fullname || '' %>" required></div><div class="col-md-6"><label class="small fw-bold text-muted mb-1">Ngày sinh</label><input type="date" name="dob" class="form-control" value="<%= user.dob || '' %>" required></div><div class="col-md-6"><label class="small fw-bold text-muted mb-1">SĐT</label><input type="text" name="phone" class="form-control" value="<%= user.phone || '' %>" required></div><div class="col-12 mb-3"><label class="small fw-bold text-muted mb-1">Email</label><input type="email" name="email" class="form-control" value="<%= user.email || '' %>" required></div><div class="col-12 text-end"><button type="button" class="btn btn-light fw-bold me-2" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">Lưu Thông Tin</button></div></div></form>
+<hr class="my-4">
+<div class="d-flex justify-content-between align-items-center bg-dark bg-opacity-10 p-3 rounded-3 mb-3 border border-secondary-subtle">
+    <h6 class="fw-bold mb-0 text-dark small"><i class="fas fa-moon me-2 text-primary"></i>Dark Mode ( Đang Bảo Trì )</h6>
+    <div class="form-check form-switch fs-5 mb-0"><input class="form-check-input" type="checkbox" id="darkModeSwitch" style="cursor: pointer;"></div>
+</div>
+<div class="d-flex justify-content-between align-items-center bg-danger bg-opacity-10 p-3 rounded-3 border border-danger-subtle"><h6 class="fw-bold text-danger mb-0 small">Bảo mật tài khoản</h6><button class="btn btn-sm btn-danger fw-bold rounded-pill" data-bs-toggle="modal" data-bs-target="#passwordModal">Đổi Mật Khẩu</button></div></div></div></div></div>
+
+<div class="modal fade" id="passwordModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><form action="/change-password" method="POST" id="passwordForm" class="modal-content border-0 shadow-lg" style="border-radius: 20px;" onsubmit="this.querySelector('button[type=submit]').disabled = true; this.querySelector('button[type=submit]').innerHTML = '<i class=\'fas fa-spinner fa-spin me-2\'></i>Đang xử lý...';"><div class="modal-header bg-danger text-white border-0 py-3"><h5 class="fw-bold mb-0">Đổi Mật Khẩu</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><input type="password" name="oldPassword" class="form-control mb-3" placeholder="Mật khẩu hiện tại" required><input type="password" name="newPassword" id="newPassword" class="form-control mb-3" placeholder="Mới" minlength="6" required><input type="password" id="confirmPassword" class="form-control mb-2" placeholder="Xác nhận" required><button type="submit" class="btn btn-danger w-100 fw-bold py-2 mb-2 rounded-pill">Cập Nhật</button></div></form></div></div>
+
+<script>
+    const darkSwitch = document.getElementById('darkModeSwitch');
+    if (localStorage.getItem('libpro_theme') === 'dark') { if(darkSwitch) darkSwitch.checked = true; }
+    if(darkSwitch) {
+        darkSwitch.addEventListener('change', function() {
+            if (this.checked) { document.documentElement.classList.add('dark-mode'); localStorage.setItem('libpro_theme', 'dark'); } 
+            else { document.documentElement.classList.remove('dark-mode'); localStorage.setItem('libpro_theme', 'light'); }
+            if(window.statusBarChartInstance) {
+                let color = this.checked ? '#cbd5e1' : '#1e293b';
+                window.statusBarChartInstance.options.scales.x.ticks.color = color;
+                window.statusBarChartInstance.options.scales.y.ticks.color = color;
+                window.statusBarChartInstance.update();
+            }
+        });
+    }
+
+    // ĐÃ FIX: Lọc biểu đồ tàng hình khi dữ liệu = 0
+    document.addEventListener("DOMContentLoaded", function() {
+        const dataStore = document.getElementById('chartDataStore');
+        const rawData = [
+            parseInt(dataStore.getAttribute('data-borrow')) || 0,
+            parseInt(dataStore.getAttribute('data-overdue')) || 0,
+            parseInt(dataStore.getAttribute('data-return')) || 0
+        ];
+        const rawLabels = ['Đang mượn', 'Quá hạn', 'Đã trả'];
+        const rawBg = ['rgba(245, 158, 11, 0.8)', 'rgba(239, 68, 68, 0.8)', 'rgba(34, 197, 94, 0.8)'];
+        const rawBorder = ['#f59e0b', '#ef4444', '#22c55e'];
+
+        let finalLabels = [], finalData = [], finalBg = [], finalBorder = [];
+        
+        // Chỉ thêm vào biểu đồ nếu giá trị lớn hơn 0
+        for(let i=0; i<3; i++) {
+            if(rawData[i] > 0) {
+                finalLabels.push(rawLabels[i]);
+                finalData.push(rawData[i]);
+                finalBg.push(rawBg[i]);
+                finalBorder.push(rawBorder[i]);
+            }
+        }
+
+        // Nếu thư viện hoàn toàn trống (không có giao dịch nào)
+        if(finalData.length === 0) {
+            finalLabels = ['Chưa có dữ liệu'];
+            finalData = [0];
+            finalBg = ['rgba(203, 213, 225, 0.5)'];
+            finalBorder = ['#cbd5e1'];
+        }
+
+        const ctx = document.getElementById('statusBarChart').getContext('2d');
+        window.statusBarChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: finalLabels,
+                datasets: [{
+                    label: 'Số lượng giao dịch',
+                    data: finalData,
+                    backgroundColor: finalBg,
+                    borderColor: finalBorder,
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: { 
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: document.documentElement.classList.contains('dark-mode') ? '#cbd5e1' : '#1e293b' } },
+                    x: { ticks: { font: { weight: 'bold' }, color: document.documentElement.classList.contains('dark-mode') ? '#cbd5e1' : '#1e293b' } }
+                }
+            }
+        });
+    });
+
+    function exportDashboard() {
+        let table = document.getElementById("topBooksTable");
+        let wb = XLSX.utils.table_to_book(table, { sheet: "Top_Thinh_Hanh" });
+        XLSX.writeFile(wb, "LIBPRO_BaoCao_ThinhHanh.xlsx");
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã tải Báo cáo Excel thành công!', showConfirmButton: false, timer: 3000 });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const avatarInput = document.getElementById('avatarInput');
+        if (avatarInput) {
+            avatarInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (!file.type.startsWith('image/')) return alert('Vui lòng chọn ảnh!');
+                    const reader = new FileReader();
+                    reader.onload = function(event) { document.getElementById('avatarPreview').src = event.target.result; document.getElementById('avatarBase64').value = event.target.result; };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

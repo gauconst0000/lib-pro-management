@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIB-PRO | Thư Viện Số Thông Minh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body, html { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: white; overflow-x: hidden; }
+        
+        /* HIỆU ỨNG RÈM CHUYỂN CẢNH */
+        .page-transition-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; z-index: 9999; transition: opacity 0.6s cubic-bezier(0.8, 0, 0.2, 1); pointer-events: none; }
+        
+        /* HIỆU ỨNG TRÔI LÊN ĐẬM CHẤT CINEMATIC */
+        .fade-in-up { opacity: 0; transform: translateY(40px); animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .delay-1 { animation-delay: 0.2s; } .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; } .delay-4 { animation-delay: 0.8s; }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* HIỆU ỨNG PARALLAX ĐỨNG YÊN NỀN */
+        .parallax-bg {
+            background-image: linear-gradient(to right, rgba(15, 23, 42, 0.3) 0%, rgba(15, 23, 42, 0.95) 70%, rgba(15, 23, 42, 1) 100%), 
+                              url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=2000&auto=format&fit=crop');
+            height: 100vh; background-attachment: fixed; background-position: center; background-repeat: no-repeat; background-size: cover;
+            display: flex; align-items: center; position: relative;
+        }
+
+        /* LOGO GÓC TRÁI (ĐỒNG BỘ LIB-PRO) */
+        .brand-logo { position: absolute; top: 40px; left: 50px; font-size: 2rem; font-weight: 900; color: white; letter-spacing: 2px; text-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 10; }
+        .brand-logo i { color: #4361ee; } /* Đồng bộ màu Xanh */
+
+        /* NỘI DUNG CHÍNH (BÊN PHẢI) */
+        .hero-content { margin-left: auto; padding-right: 10%; max-width: 650px; text-align: right; z-index: 2; }
+        .hero-title { font-size: 4.5rem; font-weight: 900; line-height: 1.1; margin-bottom: 1.5rem; text-transform: uppercase; text-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .hero-title span { color: #4361ee; }
+        .hero-desc { font-size: 1.1rem; line-height: 1.8; color: #cbd5e1; margin-bottom: 2.5rem; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+
+        /* 2 NÚT BẤM TONE XANH */
+        .btn-custom { padding: 1rem 2.5rem; font-size: 1.1rem; font-weight: 700; border-radius: 8px; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; width: 100%; max-width: 300px; margin-left: auto; display: block; text-align: center; text-decoration: none;}
+        .btn-primary-custom { background-color: #4361ee; color: white; border: 2px solid #4361ee; margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4); }
+        .btn-primary-custom:hover { background-color: #364fc7; border-color: #364fc7; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(67, 97, 238, 0.6); color: white;}
+        .btn-outline-custom { background-color: transparent; color: #4361ee; border: 2px solid #4361ee; }
+        .btn-outline-custom:hover { background-color: rgba(67, 97, 238, 0.1); transform: translateY(-3px); color: #4361ee;}
+
+        /* PHẦN THỐNG KÊ */
+        .stats-section { background-color: #0f172a; padding: 6rem 0; position: relative; z-index: 5; border-top: 1px solid #1e293b;}
+        .stats-title { text-align: center; color: white; font-weight: 800; letter-spacing: 2px; margin-bottom: 4rem; position: relative; }
+        .stats-title::after { content: ''; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 60px; height: 3px; background-color: #4361ee; }
+
+        /* VÒNG TRÒN ANIMATION XANH */
+        .circle-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .circle-out { width: 180px; height: 180px; border-radius: 50%; border: 4px solid rgba(67, 97, 238, 0.2); position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; transition: 0.5s; }
+        .circle-out::before { content: ''; position: absolute; top: -4px; left: -4px; right: -4px; bottom: -4px; border-radius: 50%; border: 4px solid transparent; border-top-color: #4361ee; border-bottom-color: #4361ee; opacity: 0; }
+        .animate-spin::before { animation: spinBorder 2s linear forwards; opacity: 1; }
+        .circle-inner { font-size: 3rem; font-weight: 900; color: #4361ee; }
+        .circle-label { font-size: 1.2rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; }
+
+        @keyframes spinBorder { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); border-top-color: rgba(67, 97, 238, 0.2); border-bottom-color: rgba(67, 97, 238, 0.2); } }
+
+        @media (max-width: 992px) {
+            .parallax-bg { background-image: linear-gradient(to top, rgba(15, 23, 42, 1) 20%, rgba(15, 23, 42, 0.6) 100%), url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=1000&auto=format&fit=crop'); justify-content: center; }
+            .hero-content { margin: 0 auto; padding: 0 20px; text-align: center; margin-top: 100px;}
+            .btn-custom { margin: 0 auto 1rem auto; }
+            .brand-logo { left: 50%; transform: translateX(-50%); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-transition-overlay" id="pageOverlay"></div>
+
+    <div class="parallax-bg">
+        <div class="brand-logo fade-in-up delay-1"><i class="fas fa-layer-group"></i> LIB-PRO</div>
+        
+        <div class="hero-content">
+            <h1 class="hero-title fade-in-up delay-2">Thư Viện Số<br><span>Thông Minh</span></h1>
+            <p class="hero-desc fade-in-up delay-3">
+                Là nền tảng quản lý thư viện thế hệ mới, LIB-PRO đưa bạn bước vào một không gian tri thức không giới hạn. Tại đây, mọi quy trình từ tìm kiếm, mượn trả sách đến quản lý hồ sơ đều được số hóa toàn diện, mang lại trải nghiệm mượt mà, tiện lợi và dứt điểm chuỗi ngày thủ tục giấy tờ rườm rà.
+                <br><br>
+                <strong style="color: white; font-size: 1.3rem;">BƯỚC VÀO THẾ GIỚI TRI THỨC!</strong>
+            </p>
+            
+            <a href="/login" class="btn-custom btn-primary-custom transition-link fade-in-up delay-4"><i class="fas fa-sign-in-alt me-2"></i> Đăng Nhập Ngay</a>
+            <a href="/register" class="btn-custom btn-outline-custom transition-link fade-in-up delay-4"><i class="fas fa-user-plus me-2"></i> Đăng Ký Tài Khoản</a>
+        </div>
+    </div>
+
+    <div class="stats-section">
+        <h3 class="stats-title">THỐNG KÊ NỀN TẢNG</h3>
+        <div class="container">
+            <div class="row justify-content-center gap-4">
+                <div class="col-md-3">
+                    <div class="circle-wrapper">
+                        <div class="circle-out stat-trigger">
+                            <div class="circle-inner" id="countTitles">0</div>
+                        </div>
+                        <div class="circle-label">Tựa Sách</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="circle-wrapper">
+                        <div class="circle-out stat-trigger">
+                            <div class="circle-inner" id="countTotalBooks">0</div>
+                        </div>
+                        <div class="circle-label">Tổng Cuốn Sách</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="circle-wrapper">
+                        <div class="circle-out stat-trigger">
+                            <div class="circle-inner" id="countTrans">0</div>
+                        </div>
+                        <div class="circle-label">Đang Giao Dịch</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lấy dữ liệu 3 thông số từ Backend
+        const totalTitles = parseInt('<%= totalTitles %>') || 0;
+        const totalBooks = parseInt('<%= totalBooks %>') || 0;
+        const activeTrans = parseInt('<%= activeTrans %>') || 0;
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) { window.requestAnimationFrame(step); }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-spin');
+                    if(entry.target.querySelector('#countTitles') && entry.target.querySelector('#countTitles').innerHTML == "0") {
+                        animateValue(document.getElementById("countTitles"), 0, totalTitles, 1500);
+                    }
+                    if(entry.target.querySelector('#countTotalBooks') && entry.target.querySelector('#countTotalBooks').innerHTML == "0") {
+                        animateValue(document.getElementById("countTotalBooks"), 0, totalBooks, 1500);
+                    }
+                    if(entry.target.querySelector('#countTrans') && entry.target.querySelector('#countTrans').innerHTML == "0") {
+                        animateValue(document.getElementById("countTrans"), 0, activeTrans, 1500);
+                    }
+                }
+            });
+        });
+        document.querySelectorAll('.stat-trigger').forEach(el => observer.observe(el));
+
+        // HIỆU ỨNG CHUYỂN CẢNH MƯỢT MÀ
+        document.addEventListener('DOMContentLoaded', () => {
+            const overlay = document.getElementById('pageOverlay');
+            setTimeout(() => { overlay.style.opacity = '0'; }, 100);
+
+            document.querySelectorAll('.transition-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = this.getAttribute('href');
+                    overlay.style.opacity = '1'; 
+                    setTimeout(() => { window.location.href = target; }, 500); 
+                });
+            });
+        });
+    </script>
+</body>
+</html>

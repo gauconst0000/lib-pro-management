@@ -12,6 +12,8 @@ app.use(express.static('public'));
 app.use(express.urlencoded({ extended: true, limit: '50mb' })); 
 app.use(express.json({ limit: '50mb' }));
 app.use(session({ secret: 'lib-pro-key', resave: false, saveUninitialized: true }));
+// Dạy Express cách phục vụ các file tĩnh (như hình ảnh, css) trong thư mục public
+app.use(express.static('public'));
 
 db.serialize(() => {
     db.run(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, role TEXT DEFAULT 'user', fullname TEXT, dob TEXT, phone TEXT, email TEXT, avatar TEXT, status TEXT DEFAULT 'active')`);
@@ -65,52 +67,67 @@ const checkLogin = (req, res, next) => { if (!req.session.user) return res.redir
     };
 
     app.get('/login', (req, res) => renderAuthPage(res, 'login', { msg: '', type: 'danger' }));
-    app.post('/login', (req, res) => { db.get("SELECT * FROM users WHERE username = ? AND password = ?", [req.body.username, req.body.password], (err, row) => { if (row) { if(row.status === 'locked') return renderAuthPage(res, 'login', { msg: 'Tài khoản bị khóa!', type: 'danger' }); req.session.user = row.username; req.session.role = row.role; try { req.session.cart = JSON.parse(row.cart || '[]'); } catch(e) { req.session.cart = []; } res.redirect('/'); } else renderAuthPage(res, 'login', { msg: 'Sai tài khoản/mật khẩu!', type: 'danger' }); }); });
+    app.post('/login', (req, res) => { 
+    db.get("SELECT * FROM users WHERE username = ? AND password = ?", [req.body.username, req.body.password], (err, row) => { 
+        if (row) { 
+            if(row.status === 'locked') return renderAuthPage(res, 'login', { msg: 'Tài khoản bị khóa!', type: 'danger' }); 
+            req.session.user = row.username; 
+            req.session.role = row.role; 
+            try { req.session.cart = JSON.parse(row.cart || '[]'); } catch(e) { req.session.cart = []; } 
+            
+            // PHÂN LUỒNG RÕ RÀNG Ở ĐÂY:
+            if (row.role === 'admin') {
+                res.redirect('/books'); // Admin bay thẳng vào trang Quản lý Kho sách
+            } else {
+                res.redirect('/'); // Độc giả bay vào Thư viện Store
+            }
+        } else {
+            renderAuthPage(res, 'login', { msg: 'Sai tài khoản/mật khẩu!', type: 'danger' }); 
+        }
+    }); 
+});
     app.get('/register', (req, res) => renderAuthPage(res, 'register', { msg: '' }));
     app.post('/register', (req, res) => { const { username, password, fullname, dob, phone, email, avatar } = req.body; db.run("INSERT INTO users (username, password, role, status, fullname, dob, phone, email, avatar, cart) VALUES (?, ?, 'user', 'active', ?, ?, ?, ?, ?, '[]')", [username, password, fullname, dob, phone, email, avatar || ''], (err) => { if (err) return renderAuthPage(res, 'register', { msg: 'Tên đăng nhập đã tồn tại!' }); res.redirect('/login'); }); });
     app.get('/forgot-password', (req, res) => renderAuthPage(res, 'forgot-password', { msg: '', type: 'info' }));
     app.post('/forgot-password', (req, res) => { const { username, email, phone, newPassword } = req.body; db.get("SELECT * FROM users WHERE username = ? AND email = ? AND phone = ?", [username, email, phone], (err, row) => { if (row) { db.run("UPDATE users SET password = ? WHERE username = ?", [newPassword, username], () => { renderAuthPage(res, 'login', { msg: 'Đổi mật khẩu thành công!', type: 'success' }); }); } else renderAuthPage(res, 'forgot-password', { msg: 'Thông tin không chính xác!', type: 'danger' }); }); });
     app.get('/logout', (req, res) => { req.session.destroy(); res.redirect('/login'); });
 
-    app.get('/', checkLogin, (req, res) => {
-    db.get("SELECT * FROM users WHERE username = ?", [req.session.user], (err, userInfo) => {
-        // --- NẾU LÀ ADMIN: Hiển thị trang Thống kê ---
-        if (req.session.role === 'admin') {
-            db.all("SELECT category, COUNT(*) as count FROM borrows GROUP BY category ORDER BY count DESC LIMIT 5", [], (err, trends) => { db.all("SELECT * FROM books ORDER BY id DESC LIMIT 5", [], (err, books) => { db.all("SELECT * FROM borrows WHERE status = 'borrowing'", [], (err, history) => { db.get("SELECT SUM(quantity) as stock FROM books", [], (err, stock) => { db.all("SELECT book_title, COUNT(*) as borrow_count FROM borrows GROUP BY book_title ORDER BY borrow_count DESC LIMIT 5", [], (err, topBooks) => { db.get("SELECT COUNT(*) as user_count FROM users WHERE role = 'user'", [], (err, uCount) => { 
-                res.render('index', { user: userInfo, role: req.session.role, books: books || [], trends: trends || [], topBooks: topBooks || [], totalUsers: uCount ? uCount.user_count : 0, chartData: [stock ? stock.stock : 0, history ? history.length : 0] }); 
-            }); }); }); }); }); });
-        
-        // --- NẾU LÀ ĐỘC GIẢ: Hiển thị Tủ sách & Banner ---
-        } else {
-            db.all("SELECT * FROM books ORDER BY id DESC", [], (err, books) => { 
-                db.all("SELECT * FROM categories ORDER BY name ASC", [], (err, categories) => { 
-                    db.all("SELECT id, book_title, is_extended FROM borrows WHERE user_name = ? AND is_reminded = 1 AND status != 'returned'", [req.session.user], (err, reminders) => { 
-                        
-                        // QUAN TRỌNG: Quét Database để lấy ảnh động cho Banner
-                        const featuredCovers = {};
-                        if (books) {
-                            books.forEach(b => {
-                                let t = b.title.toLowerCase();
-                                if(t.includes('dế mèn')) featuredCovers['demen'] = b.cover_image;
-                                if(t.includes('one piece')) featuredCovers['onepiece'] = b.cover_image;
-                                if(t.includes('sapiens')) featuredCovers['sapiens'] = b.cover_image;
-                                if(t.includes('đắc nhân tâm')) featuredCovers['dacnhan'] = b.cover_image;
-                            });
-                        }
-                        
-                        // Gửi kèm biến featuredCovers ra ngoài EJS để khỏi bị sập
-                        res.render('store', { 
-                            user: userInfo, 
-                            books: books || [], 
-                            categories: categories || [], 
-                            cart: req.session.cart || [], 
-                            reminders: reminders || [],
-                            featuredCovers: featuredCovers 
-                        }); 
-                    }); 
-                }); 
+    // ĐẠI PHẪU: LUỒNG 3 LỚP (LANDING -> LOGIN -> STORE)
+// ĐẠI PHẪU: LUỒNG 3 LỚP (LANDING -> LOGIN -> STORE)
+// ĐẠI PHẪU: LUỒNG 3 LỚP (LANDING -> LOGIN -> STORE)
+app.get('/', (req, res) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+
+    // LỚP 1: LANDING PAGE (Khách)
+    if (!req.session.user) {
+        db.get("SELECT COUNT(*) as totalTitles FROM books", [], (err, titleData) => {
+            db.get("SELECT SUM(quantity) as totalBooks FROM books", [], (err, qtyData) => {
+                db.get("SELECT COUNT(*) as activeTrans FROM transactions WHERE status = 'borrowed'", [], (err, transData) => {
+                    res.render('landing', { 
+                        totalTitles: titleData ? titleData.totalTitles : 0, 
+                        totalBooks: (qtyData && qtyData.totalBooks) ? qtyData.totalBooks : 0,
+                        activeTrans: transData ? transData.activeTrans : 0 
+                    });
+                });
             });
-        }
+        });
+        return; 
+    }
+
+    // NẾU LÀ ADMIN: Không cho ở Store, tự động chuyển về trang Quản trị
+    if (req.session.role === 'admin') {
+        return res.redirect('/books');
+    }
+
+    // LỚP 3: STORE (Dành riêng cho User)
+    db.all("SELECT * FROM categories", [], (err, categories) => {
+        // ĐÃ THÊM LẠI: ORDER BY id DESC để sửa lỗi đảo lộn sách
+        db.all("SELECT * FROM books ORDER BY id DESC", [], (err, books) => {
+            db.get("SELECT * FROM users WHERE username = ?", [req.session.user], (err, user) => {
+                const cartCount = req.session.cart ? req.session.cart.length : 0;
+                res.render('store', { books, categories, user, cartCount, cart: req.session.cart });
+            });
+        });
     });
 });
 app.get('/books', checkLogin, (req, res) => { db.all("SELECT * FROM books ORDER BY id DESC", [], (err, books) => { db.get("SELECT * FROM users WHERE username = ?", [req.session.user], (err, userInfo) => { db.all("SELECT * FROM categories", [], (err, categories) => { res.render('books', { user: userInfo, role: req.session.role, books: books || [], categories: categories || [] }); }); }); }); });
@@ -219,5 +236,79 @@ app.post('/checkout', checkLogin, (req, res) => {
 app.get('/my-books', checkLogin, (req, res) => { db.get("SELECT * FROM users WHERE username = ?", [req.session.user], (err, userInfo) => { db.all("SELECT * FROM borrows WHERE user_name = ? ORDER BY id DESC", [req.session.user], (err, history) => { db.all("SELECT id, book_title, is_extended FROM borrows WHERE user_name = ? AND is_reminded = 1 AND status != 'returned'", [req.session.user], (err, reminders) => { res.render('my-books', { user: userInfo, history: history || [], reminders: reminders || [] }); }); }); }); });
 app.get('/api/notifications', checkLogin, (req, res) => { db.all("SELECT * FROM notifications WHERE user_name = ? ORDER BY id DESC LIMIT 15", [req.session.user], (err, rows) => { res.json(rows || []); }); });
 app.post('/api/notifications/read', checkLogin, (req, res) => { db.run("UPDATE notifications SET is_read = 1 WHERE user_name = ?", [req.session.user], () => { res.json({ success: true }); }); });
+// ==========================================
+// TÍNH NĂNG MỚI: XÓA LỊCH SỬ GIAO DỊCH 
+// ==========================================
+app.post('/transactions/delete/:id', checkLogin, (req, res) => {
+    // 1. Bảo vệ lớp trong: Chỉ Admin mới được quyền xóa
+    if (req.session.role !== 'admin') {
+        return res.status(403).send("Hành động bị từ chối! Bạn không phải là Admin.");
+    }
+    
+    // 2. Lấy ID của giao dịch cần xóa
+    const transId = req.params.id;
+    
+    // 3. Thi hành lệnh xóa trong Database
+    db.run("DELETE FROM borrows WHERE id = ?", [transId], (err) => {
+        if (err) {
+            console.error("Lỗi khi xóa giao dịch:", err);
+            return res.redirect('/transactions?status=error');
+        }
+        
+        // 4. Xóa xong thì quay lại trang Mượn/Trả
+        res.redirect('/transactions?status=deleted');
+    });
+});
+// ==========================================
+// ==========================================
+// TRANG TỔNG QUAN (DASHBOARD) DÀNH CHO ADMIN
+// ==========================================
+// ==========================================
+// TRANG TỔNG QUAN (DASHBOARD) DÀNH CHO ADMIN
+// ==========================================
+app.get('/dashboard', checkLogin, (req, res) => {
+    if (req.session.role !== 'admin') return res.redirect('/');
+    
+    // 1. Lấy tổng quan Sách
+    db.get("SELECT COUNT(*) as tBooks FROM books", (err, books) => {
+        // 2. ĐÃ FIX: Lấy tổng quan Danh Mục (Thay vì đếm số lượng bản in)
+        db.get("SELECT COUNT(*) as tCats FROM categories", (err, cats) => {
+            // 3. Lấy tổng quan Người dùng
+            db.get("SELECT COUNT(*) as tUsers FROM users WHERE role = 'user'", (err, users) => {
+                // 4. Lấy toàn bộ giao dịch để vẽ Biểu đồ
+                db.all("SELECT * FROM borrows", (err, allBorrows) => {
+                    // 5. Lấy Top 5 tựa sách mượn nhiều nhất
+                    db.all("SELECT book_title, COUNT(id) as borrow_count FROM borrows GROUP BY book_title ORDER BY borrow_count DESC LIMIT 5", (err, topBooks) => {
+                        db.get("SELECT * FROM users WHERE username = ?", [req.session.user], (err, userInfo) => {
+                            
+                            const now = new Date();
+                            let borrowing = 0, returned = 0, overdue = 0;
+                            (allBorrows || []).forEach(tx => {
+                                if (tx.status === 'returned') { returned++; }
+                                else {
+                                    const due = new Date(tx.due_date);
+                                    if (!isNaN(due) && due < now) overdue++;
+                                    else borrowing++;
+                                }
+                            });
 
+                            res.render('dashboard', { 
+                                user: userInfo, 
+                                role: req.session.role,
+                                stats: { 
+                                    titles: books ? books.tBooks : 0, 
+                                    categories: cats ? cats.tCats : 0, // Dữ liệu danh mục mới
+                                    users: users ? users.tUsers : 0, 
+                                    activeBorrows: borrowing + overdue 
+                                },
+                                chartData: { borrowing, returned, overdue },
+                                topBooks: topBooks || []
+                            });
+                        });
+                    });
+                });
+            });
+        });
+    });
+});
 app.listen(port, () => console.log(`Hệ thống chạy tại http://localhost:${port}`));
